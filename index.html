@@ -514,13 +514,52 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 .sx-nav{display:none}
 
 /* opening the page */
-.shop.play .sx-card{animation:sxIn 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 80ms + .45s)}
+.shop.play .sx-card{animation:sxIn 1s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 80ms + .45s)}
 .shop.play .sx-menu{animation:sxFade .9s ease .5s both}
 @keyframes sxIn{from{opacity:0;translate:0 40px}to{opacity:1;translate:0 0}}
 @keyframes sxFade{from{opacity:0}to{opacity:1}}
 
 /* phones and small windows: SHOP and the menu up top, the pieces in a swipeable carousel */
 /* phones and tablets: the menu as a list under the logo (so jev.'s face stays clear), the pieces in a swipeable 3D carousel */
+/* desktop: bigger cases, standing just under the chin in the artwork (the art is lifted so his cap sits near the top) */
+@property --px{syntax:'<length>';inherits:false;initial-value:0px}
+@property --py{syntax:'<length>';inherits:false;initial-value:0px}
+@property --pw{syntax:'<length>';inherits:false;initial-value:300px}
+@property --ph{syntax:'<length>';inherits:false;initial-value:530px}
+.sx-spot{display:none}
+@media (min-width:1100px){
+  .shop{--aw:max(100vw,calc(104vh * 1600 / 1494));--artT:max(calc(5vh - var(--aw) * .084),calc(102vh - var(--aw) * 1494 / 1600))}
+  .sx-art{top:var(--artT)}
+  .sx-stage{--top:max(calc(var(--artT) + var(--aw) * .2195 + 8px),calc(clamp(16px,2.6vh,28px) + clamp(54px,5.2vw,80px) + 190px));
+    --w:min(20vw,calc((100vh - var(--top) - 12px) / 1.98),460px)}
+  .sx-piece{top:calc(var(--h) - var(--w) * .55)}
+  /* hover = focus: the case holds still, turns to face you and steps forward; nothing follows the mouse */
+  .sx-lift{transition:transform .7s cubic-bezier(.22,.9,.24,1),filter .5s}
+  .sx-card.on .sx-lift{transform:rotateY(calc((var(--a,0deg) + var(--ry,0deg)) * -1)) rotateX(calc(var(--rx,0deg) * -1)) translateX(var(--fx,0px)) translateY(calc(var(--w) * -.12)) translateZ(130px)}
+  .sx-row.hov .sx-card:not(.on) .sx-lift{filter:brightness(.32) saturate(.5)}
+  .sx-card.on .sx-panel{box-shadow:0 0 0 1px rgba(255,240,226,.85)}
+  .sx-panel::before{transition:opacity .45s}
+  .sx-card.on .sx-panel::before{opacity:.3}
+  .sx-sweep{transition:opacity .3s}
+  .sx-card.on .sx-sweep{opacity:0}
+  .sx-card.on .sx-panel video{filter:none;transform:scale(1.02)}
+  .sx-panel::after{background:radial-gradient(75% 28% at 50% 100%,rgba(196,22,29,.55),rgba(165,14,22,0) 80%)}
+  .sx-card.on .sx-glare{--gx:50%;--gy:-12%;opacity:1}
+  .sx-card.on .sx-piece{width:114%;top:calc(var(--h) - var(--w) * .8)}
+  .sx-card.nv.on .sx-piece{width:110%;top:calc(var(--h) * .5 - var(--w) * .5)}
+  /* the spotlight: the room goes dark around the focused case, a beam swings onto it and lights the floor beneath */
+  .sx-spot{display:block;position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;
+    transition:opacity .55s ease,--px .7s cubic-bezier(.22,.9,.24,1),--py .7s cubic-bezier(.22,.9,.24,1),--pw .7s cubic-bezier(.22,.9,.24,1),--ph .7s cubic-bezier(.22,.9,.24,1);
+    background:radial-gradient(calc(var(--pw) * .95) calc(var(--pw) * .2) at var(--px) calc(var(--py) + var(--ph) * .66),rgba(255,236,222,.22),rgba(255,236,222,0) 72%),
+      radial-gradient(calc(var(--pw) * 1.6) calc(var(--ph) * .88) at var(--px) var(--py),rgba(10,6,6,0) 42%,rgba(10,6,6,.62) 76%,rgba(10,6,6,.86) 100%)}
+  .sx-spot.snap{transition:opacity .55s ease}
+  .shop.focus .sx-spot{opacity:1}
+  .sx-beam{position:absolute;left:50%;top:-28vh;width:var(--bw,600px);height:var(--bl,100vh);margin-left:calc(var(--bw,600px) / -2);transform-origin:50% 0;transform:rotate(var(--ba,0deg));filter:blur(12px);
+    transition:transform .7s cubic-bezier(.22,.9,.24,1),height .7s cubic-bezier(.22,.9,.24,1),width .7s,margin-left .7s}
+  .sx-beam i{position:absolute;inset:0;clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(255,238,224,0) 25%,rgba(255,238,224,.12) 60%,rgba(255,238,224,.26))}
+  .shop .sx-front{transition:opacity .5s}
+  .shop.focus .sx-front{opacity:.15}
+}
 @media (max-width:1099px){
   .sx-head{left:clamp(16px,3vw,44px);right:auto;top:calc(env(safe-area-inset-top,0px) + clamp(76px,9vh,96px));gap:0}
   .sx-menu a{padding:8px 0}
@@ -566,6 +605,7 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
   .shop.play .sx-card,.shop.play .sx-menu{animation:none}
   .sx-piece,.sx-lift,.sx-panel video,.sx-card{transition:none}
   .sx-sweep{animation:none;display:none}
+  .sx-spot,.sx-spot.snap,.sx-beam{transition:opacity .3s}
 }
 /* ================= SHOWS PAGE ================= */
 .sh-wrap{padding-top:0}
@@ -1590,6 +1630,7 @@ const card=(p,i)=>`<a class="sx-card${p.vid?'':' nv'}" style="--i:${i}" data-i="
   <div class="sx-lift"><div class="sx-panel">${p.vid?`<video muted loop playsinline preload="none" poster="${p.vid}.webp" data-src="${p.vid}.mp4" aria-hidden="true"></video>`:''}<div class="sx-sweep"></div><div class="sx-glare"></div><i class="sx-c tl"></i><i class="sx-c tr"></i><i class="sx-c bl"></i><i class="sx-c br"></i><div class="sx-lab"><span class="sx-name">${esc(p.name)}</span><span class="sx-price"></span></div></div>
     <div class="sx-piece"><div class="sx-sway"><img src="${p.imgs[0]}" alt="" decoding="async"></div></div></div></a>`;
 page.innerHTML=`<div class="m-grain" aria-hidden="true"></div>
+<div class="sx-spot" aria-hidden="true"><div class="sx-beam"><i></i></div></div>
 <button class="m-home" id="s-home" aria-label="Back to home"><img src="logo.png" alt="jev."></button>
 <header class="sx-head">
   <h1 class="vh">Shop</h1>
@@ -1609,22 +1650,22 @@ function paintCards(){cards.forEach(c=>{const p=SHOP.products[+c.dataset.i],out=
 paintCards();
 
 const wide=matchMedia('(min-width:1100px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let isOpen=false,cur=0,mx=0,my=0,sx=0,sy=0,popT=0;
+let isOpen=false,cur=0,mx=0,my=0,sx=0,sy=0,popT=0,foc=null;
 // the pieces sway a little with the same wind that moves the grass; the row turns slightly toward the mouse
-const sways=cards.map(c=>c.querySelector('.sx-sway'));
+const sways=cards.map(c=>c.querySelector('.sx-sway')),amp=cards.map(()=>1);
 let cx=cards.map(()=>innerWidth/2);const where=()=>{cx=cards.map(c=>{const r=c.getBoundingClientRect();return r.left+r.width/2;});};
 function tick(t){if(reduce.matches)return;
-  cards.forEach((c,i)=>{const w=scene.windAt(cx[i],t);sways[i].style.setProperty('--sw',(-(w-.42)*2.6+Math.sin(t*1.25+i*1.7)*.7).toFixed(2)+'deg');});
-  if(wide.matches){sx+=(mx-sx)*.05;sy+=(my-sy)*.05;row.style.setProperty('--ry',(sx*14).toFixed(2)+'deg');row.style.setProperty('--rx',(sy*-5).toFixed(2)+'deg');}
-  else if(isOpen&&t-popT>3.8){popT=t;const c=cards[cur];if(c){c.classList.add('on');setTimeout(()=>{if(!c.matches(':hover'))c.classList.remove('on');},1900);}}
+  cards.forEach((c,i)=>{const w=scene.windAt(cx[i],t);amp[i]+=((c===foc?0:1)-amp[i])*.12;sways[i].style.setProperty('--sw',((-(w-.42)*2.6+Math.sin(t*1.25+i*1.7)*.7)*amp[i]).toFixed(2)+'deg');});
+  if(wide.matches&&!page.classList.contains('focus')){sx+=(mx-sx)*.05;sy+=(my-sy)*.05;row.style.setProperty('--ry',(sx*14).toFixed(2)+'deg');row.style.setProperty('--rx',(sy*-5).toFixed(2)+'deg');}
+  else if(!wide.matches&&isOpen&&t-popT>3.8){popT=t;const c=cards[cur];if(c){c.classList.add('on');setTimeout(()=>{if(!c.matches(':hover'))c.classList.remove('on');},1900);}}
 }
 const scene=albumScene(page,{tick});
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;},{passive:true});
 // wide screens: the cases stand on a ring (R is its radius, so neighbours don't touch); small screens: each piece turns away as it leaves the middle
 function layout(){
-  if(wide.matches){const w=cards[0].offsetWidth||200,step=17,R=(w*1.17/2)/Math.sin(step*Math.PI/360);row.style.setProperty('--r',R.toFixed(1)+'px');
-    cards.forEach((c,i)=>{c.style.transform='';c.style.zIndex='';c.style.setProperty('--a',((i-(N-1)/2)*step).toFixed(2)+'deg');});}
-  else{row.style.removeProperty('--r');cards.forEach(c=>c.style.removeProperty('--a'));flow();}
+  if(wide.matches){const w=cards[0].offsetWidth||200,step=17,R=(w*1.12/2)/Math.sin(step*Math.PI/360);row.style.setProperty('--r',R.toFixed(1)+'px');
+    cards.forEach((c,i)=>{c.style.transform='';c.style.zIndex='';c.style.setProperty('--a',((i-(N-1)/2)*step).toFixed(2)+'deg');c.style.setProperty('--fx',(-(i-(N-1)/2)*w*.34).toFixed(1)+'px');});}
+  else{row.style.removeProperty('--r');cards.forEach(c=>{c.style.removeProperty('--a');c.style.removeProperty('--fx');});flow();}
   where();
 }
 function flow(){
@@ -1645,12 +1686,17 @@ function play(){cards.forEach((c,i)=>{const v=c.querySelector('video');if(!v)ret
   if(want){if(!v.getAttribute('src'))v.src=v.dataset.src;const pr=v.play();if(pr)pr.catch(()=>{});}else if(!v.paused)v.pause();});}
 document.addEventListener('visibilitychange',play);
 // hover: the piece pops up out of its video, the card leans toward the pointer
-cards.forEach(c=>{const l=c.querySelector('.sx-lift'),pn=c.querySelector('.sx-panel');
-  c.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'&&e.pointerType!=='pen')return;c.classList.add('on');row.classList.add('hov');if(reduce.matches)play();});
-  c.addEventListener('pointermove',e=>{if(!c.classList.contains('on')||reduce.matches||!wide.matches)return;const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
-    l.style.setProperty('--tX',((px-.5)*14).toFixed(2)+'deg');l.style.setProperty('--tY',((.5-py)*9).toFixed(2)+'deg');
-    pn.style.setProperty('--gx',(px*100).toFixed(1)+'%');pn.style.setProperty('--gy',(py*100).toFixed(1)+'%');});
-  c.addEventListener('pointerleave',()=>{c.classList.remove('on');row.classList.remove('hov');l.style.removeProperty('--tX');l.style.removeProperty('--tY');if(reduce.matches)play();});
+// hover on wide screens: the case holds still, turns to face you and steps forward; a spotlight swings onto it and the rest of the room goes dark
+const spot=page.querySelector('.sx-spot'),beam=spot.querySelector('.sx-beam');
+function aim(c,snap){if(snap){spot.classList.add('snap');}const r=c.querySelector('.sx-panel').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  spot.style.setProperty('--px',x.toFixed(0)+'px');spot.style.setProperty('--py',y.toFixed(0)+'px');
+  spot.style.setProperty('--pw',r.width.toFixed(0)+'px');spot.style.setProperty('--ph',r.height.toFixed(0)+'px');
+  const dx=x-innerWidth/2,dy=r.top+r.height*.7+innerHeight*.28;
+  beam.style.setProperty('--ba',(-Math.atan2(dx,dy)*180/Math.PI).toFixed(2)+'deg');beam.style.setProperty('--bl',Math.hypot(dx,dy).toFixed(0)+'px');beam.style.setProperty('--bw',(r.width*2.2).toFixed(0)+'px');if(snap){void spot.offsetWidth;spot.classList.remove('snap');}}
+cards.forEach(c=>{
+  c.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'&&e.pointerType!=='pen')return;c.classList.add('on');row.classList.add('hov');
+    if(wide.matches){foc=c;aim(c,!page.classList.contains('focus'));page.classList.add('focus');setTimeout(()=>{if(foc===c)aim(c);},640);}if(reduce.matches)play();});
+  c.addEventListener('pointerleave',()=>{c.classList.remove('on');row.classList.remove('hov');if(foc===c){foc=null;setTimeout(()=>{if(!foc)page.classList.remove('focus');},90);}if(reduce.matches)play();});
   c.addEventListener('focus',()=>c.classList.add('on'));c.addEventListener('blur',()=>c.classList.remove('on'));});
 let rq=0;addEventListener('resize',()=>{if(!isOpen||rq)return;rq=requestAnimationFrame(()=>{rq=0;layout();play();});});
 const onMQ=()=>{if(isOpen){layout();play();}};
@@ -1666,7 +1712,7 @@ const onMQ=()=>{if(isOpen){layout();play();}};
     paintCards();});})();
 window.shopPage={open(){page.scrollTop=0;if(window.__docScroll)scrollTo(0,0);page.classList.remove('play');page.classList.add('on');isOpen=true;
     cur=-1;row.scrollLeft=0;layout();if(cur<0){cur=0;kount.textContent='01';}scene.start();void page.offsetWidth;page.classList.add('play');play();},
-  close(){isOpen=false;scene.stop();page.classList.remove('on','play');cards.forEach(c=>c.classList.remove('on'));row.classList.remove('hov');play();}};
+  close(){isOpen=false;foc=null;scene.stop();page.classList.remove('on','play','focus');cards.forEach(c=>c.classList.remove('on'));row.classList.remove('hov');play();}};
 })();
 </script>
 <script>
