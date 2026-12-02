@@ -520,16 +520,14 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 @keyframes sxFade{from{opacity:0}to{opacity:1}}
 
 /* phones and small windows: SHOP and the menu up top, the pieces in a swipeable carousel */
+/* phones and tablets: the menu as a list under the logo (so jev.'s face stays clear), the pieces in a swipeable 3D carousel */
 @media (max-width:1099px){
-  .sx-head{left:clamp(16px,3vw,44px);right:0;top:calc(env(safe-area-inset-top,0px) + clamp(84px,11vh,104px) + clamp(52px,15vw,88px) * .8 + 12px);flex-direction:column;gap:12px}
-  .shop .sx-title{font-size:clamp(52px,15vw,88px)}
-  .sx-menu{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-right:20px;scrollbar-width:none;margin-top:0}
-  .sx-menu::-webkit-scrollbar{display:none}
-  .sx-menu{gap:4px 20px}
-  .sx-menu a{flex:none}
-  .sx-menu .l{letter-spacing:.26em}
-  .sx-wrap{padding-top:calc(env(safe-area-inset-top,0px) + clamp(84px,11vh,104px) + clamp(52px,15vw,88px) * .8 + 46px);padding-bottom:40px}
-  .sx-wrap,.sx-stage{--w:clamp(200px,min(62vw,calc((100svh - 330px) * .45)),330px);--h:calc(var(--w) * 16 / 9)}
+  .sx-head{left:clamp(16px,3vw,44px);right:auto;top:calc(env(safe-area-inset-top,0px) + clamp(76px,9vh,96px));gap:0}
+  .sx-menu a{padding:8px 0}
+  .sx-menu .l{font-size:12px;letter-spacing:.3em}
+  .sx-menu .k{font-size:16px}
+  .sx-wrap{padding-top:calc(env(safe-area-inset-top,0px) + clamp(76px,9vh,96px) + 172px);padding-bottom:40px}
+  .sx-wrap,.sx-stage{--w:clamp(190px,min(60vw,calc((100vh - 400px) * .5)),330px);--h:calc(var(--w) * 16 / 9)}
   .sx-stage{position:relative;left:auto;right:auto;top:auto;perspective:none}
   .sx-stage,.sx-row{pointer-events:auto}
   .sx-row{display:flex;height:auto;transform:none !important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
@@ -538,15 +536,31 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
   .sx-card{position:relative;left:auto;top:auto;flex:0 0 var(--w);margin:0 calc(var(--w) * -.05);scroll-snap-align:center;transform:none;transition:transform .12s linear}
   .sx-card.on .sx-lift{transform:none}
   .sx-row.hov .sx-card:not(.on) .sx-lift{filter:none}
+  .sx-name,.sx-price{font-size:11px}
+  .sx-lab{top:14px;left:28px}
   .sx-credit{position:relative;left:auto;bottom:auto;text-align:center;margin:20px 16px 0}
-  .sx-nav{display:flex;align-items:center;justify-content:center;gap:22px;position:relative;z-index:4;margin-top:calc(var(--h) * -.2);font-weight:700;font-size:11px;letter-spacing:.3em;color:rgba(255,255,255,.7)}
-  .sx-nav button{width:44px;height:44px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(17,14,13,.35);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+  .sx-nav{display:flex;align-items:center;justify-content:center;gap:22px;position:relative;z-index:4;margin-top:calc(var(--h) * -.2);font-weight:700;font-size:12px;letter-spacing:.3em;color:rgba(255,255,255,.75)}
+  .sx-nav button{width:46px;height:46px;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(17,14,13,.35);color:#fff;font-size:18px;line-height:1;cursor:pointer}
   .sx-nav b{color:#fff}
-  .sx-head{gap:12px}
-  .sx-menu{flex-direction:row;align-items:center}
 }
+/* phones: the art fills the screen with jev. standing to the right of the menu */
 @media (max-width:699px){
-  .sx-art{--aw:max(100vw,calc(100svh * 1600 / 1494));top:calc(env(safe-area-inset-top,0px) + 24px);left:min(0px,max(calc(100vw - var(--aw)),calc(72vw - var(--aw) * .51)))}
+  .sx-art{--aw:max(100vw,calc((100vh + 40px) * 1600 / 1494));top:calc(env(safe-area-inset-top,0px) + 4px);left:min(0px,max(calc(100vw - var(--aw)),calc(70vw - var(--aw) * .51)))}
+}
+/* small phones (iPhone SE and the like): a tighter menu so the arrows fit on screen */
+@media (max-width:699px) and (max-height:700px){
+  .sx-menu a{padding:5px 0}
+  .sx-wrap{padding-top:calc(env(safe-area-inset-top,0px) + clamp(76px,9vh,96px) + 146px)}
+  .sx-wrap,.sx-stage{--w:clamp(172px,min(60vw,calc((100vh - 400px) * .5)),330px)}
+}
+/* phones turned sideways (short screens): the menu in a row beside the logo, smaller cases */
+@media (max-width:1099px) and (max-height:520px){
+  .sx-head{top:calc(env(safe-area-inset-top,0px) + 18px);left:calc(clamp(16px,3vw,44px) + clamp(54px,5.2vw,80px) + 24px)}
+  .sx-menu{flex-direction:row;flex-wrap:wrap;gap:0 22px}
+  .sx-wrap{padding-top:calc(env(safe-area-inset-top,0px) + 66px)}
+  .sx-wrap,.sx-stage{--w:clamp(110px,calc((100vh - 130px) * .45),330px)}
+  .sx-name,.sx-price{font-size:9px;letter-spacing:.12em}
+  .sx-lab{top:10px;left:22px}
 }
 @media (prefers-reduced-motion: reduce){
   .shop.play .sx-card,.shop.play .sx-menu{animation:none}
