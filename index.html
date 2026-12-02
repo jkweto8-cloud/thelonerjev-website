@@ -522,11 +522,6 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 /* phones and small windows: SHOP and the menu up top, the pieces in a swipeable carousel */
 /* phones and tablets: the menu as a list under the logo (so jev.'s face stays clear), the pieces in a swipeable 3D carousel */
 /* desktop: bigger cases, standing just under the chin in the artwork (the art is lifted so his cap sits near the top) */
-@property --px{syntax:'<length>';inherits:false;initial-value:0px}
-@property --py{syntax:'<length>';inherits:false;initial-value:0px}
-@property --pw{syntax:'<length>';inherits:false;initial-value:300px}
-@property --ph{syntax:'<length>';inherits:false;initial-value:530px}
-.sx-spot{display:none}
 @media (min-width:1100px){
   .shop{--aw:max(100vw,calc(104vh * 1600 / 1494));--artT:max(calc(5vh - var(--aw) * .084),calc(102vh - var(--aw) * 1494 / 1600))}
   .sx-art{top:var(--artT)}
@@ -536,7 +531,7 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
   /* hover = focus: the case holds still, turns to face you and steps forward; nothing follows the mouse */
   .sx-lift{transition:transform .7s cubic-bezier(.22,.9,.24,1),filter .5s}
   .sx-card.on .sx-lift{transform:rotateY(calc((var(--a,0deg) + var(--ry,0deg)) * -1)) rotateX(calc(var(--rx,0deg) * -1)) translateX(var(--fx,0px)) translateY(calc(var(--w) * -.12)) translateZ(130px)}
-  .sx-row.hov .sx-card:not(.on) .sx-lift{filter:brightness(.32) saturate(.5)}
+  .sx-row.hov .sx-card:not(.on) .sx-lift{filter:brightness(.5) saturate(.75)}
   .sx-card.on .sx-panel{box-shadow:0 0 0 1px rgba(255,240,226,.85)}
   .sx-panel::before{transition:opacity .45s}
   .sx-card.on .sx-panel::before{opacity:.3}
@@ -544,19 +539,9 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
   .sx-card.on .sx-sweep{opacity:0}
   .sx-card.on .sx-panel video{filter:none;transform:scale(1.02)}
   .sx-panel::after{background:radial-gradient(75% 28% at 50% 100%,rgba(196,22,29,.55),rgba(165,14,22,0) 80%)}
-  .sx-card.on .sx-glare{--gx:50%;--gy:-12%;opacity:1}
+  .sx-card.on .sx-glare{opacity:0}
   .sx-card.on .sx-piece{width:114%;top:calc(var(--h) - var(--w) * .8)}
   .sx-card.nv.on .sx-piece{width:110%;top:calc(var(--h) * .5 - var(--w) * .5)}
-  /* the spotlight: the room goes dark around the focused case, a beam swings onto it and lights the floor beneath */
-  .sx-spot{display:block;position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;
-    transition:opacity .55s ease,--px .7s cubic-bezier(.22,.9,.24,1),--py .7s cubic-bezier(.22,.9,.24,1),--pw .7s cubic-bezier(.22,.9,.24,1),--ph .7s cubic-bezier(.22,.9,.24,1);
-    background:radial-gradient(calc(var(--pw) * .95) calc(var(--pw) * .2) at var(--px) calc(var(--py) + var(--ph) * .66),rgba(255,236,222,.22),rgba(255,236,222,0) 72%),
-      radial-gradient(calc(var(--pw) * 1.6) calc(var(--ph) * .88) at var(--px) var(--py),rgba(10,6,6,0) 42%,rgba(10,6,6,.62) 76%,rgba(10,6,6,.86) 100%)}
-  .sx-spot.snap{transition:opacity .55s ease}
-  .shop.focus .sx-spot{opacity:1}
-  .sx-beam{position:absolute;left:50%;top:-28vh;width:var(--bw,600px);height:var(--bl,100vh);margin-left:calc(var(--bw,600px) / -2);transform-origin:50% 0;transform:rotate(var(--ba,0deg));filter:blur(12px);
-    transition:transform .7s cubic-bezier(.22,.9,.24,1),height .7s cubic-bezier(.22,.9,.24,1),width .7s,margin-left .7s}
-  .sx-beam i{position:absolute;inset:0;clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(255,238,224,0) 25%,rgba(255,238,224,.12) 60%,rgba(255,238,224,.26))}
   .shop .sx-front{transition:opacity .5s}
   .shop.focus .sx-front{opacity:.15}
 }
@@ -605,7 +590,6 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
   .shop.play .sx-card,.shop.play .sx-menu{animation:none}
   .sx-piece,.sx-lift,.sx-panel video,.sx-card{transition:none}
   .sx-sweep{animation:none;display:none}
-  .sx-spot,.sx-spot.snap,.sx-beam{transition:opacity .3s}
 }
 /* ================= SHOWS PAGE ================= */
 .sh-wrap{padding-top:0}
@@ -1630,7 +1614,6 @@ const card=(p,i)=>`<a class="sx-card${p.vid?'':' nv'}" style="--i:${i}" data-i="
   <div class="sx-lift"><div class="sx-panel">${p.vid?`<video muted loop playsinline preload="none" poster="${p.vid}.webp" data-src="${p.vid}.mp4" aria-hidden="true"></video>`:''}<div class="sx-sweep"></div><div class="sx-glare"></div><i class="sx-c tl"></i><i class="sx-c tr"></i><i class="sx-c bl"></i><i class="sx-c br"></i><div class="sx-lab"><span class="sx-name">${esc(p.name)}</span><span class="sx-price"></span></div></div>
     <div class="sx-piece"><div class="sx-sway"><img src="${p.imgs[0]}" alt="" decoding="async"></div></div></div></a>`;
 page.innerHTML=`<div class="m-grain" aria-hidden="true"></div>
-<div class="sx-spot" aria-hidden="true"><div class="sx-beam"><i></i></div></div>
 <button class="m-home" id="s-home" aria-label="Back to home"><img src="logo.png" alt="jev."></button>
 <header class="sx-head">
   <h1 class="vh">Shop</h1>
@@ -1686,16 +1669,10 @@ function play(){cards.forEach((c,i)=>{const v=c.querySelector('video');if(!v)ret
   if(want){if(!v.getAttribute('src'))v.src=v.dataset.src;const pr=v.play();if(pr)pr.catch(()=>{});}else if(!v.paused)v.pause();});}
 document.addEventListener('visibilitychange',play);
 // hover: the piece pops up out of its video, the card leans toward the pointer
-// hover on wide screens: the case holds still, turns to face you and steps forward; a spotlight swings onto it and the rest of the room goes dark
-const spot=page.querySelector('.sx-spot'),beam=spot.querySelector('.sx-beam');
-function aim(c,snap){if(snap){spot.classList.add('snap');}const r=c.querySelector('.sx-panel').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
-  spot.style.setProperty('--px',x.toFixed(0)+'px');spot.style.setProperty('--py',y.toFixed(0)+'px');
-  spot.style.setProperty('--pw',r.width.toFixed(0)+'px');spot.style.setProperty('--ph',r.height.toFixed(0)+'px');
-  const dx=x-innerWidth/2,dy=r.top+r.height*.7+innerHeight*.28;
-  beam.style.setProperty('--ba',(-Math.atan2(dx,dy)*180/Math.PI).toFixed(2)+'deg');beam.style.setProperty('--bl',Math.hypot(dx,dy).toFixed(0)+'px');beam.style.setProperty('--bw',(r.width*2.2).toFixed(0)+'px');if(snap){void spot.offsetWidth;spot.classList.remove('snap');}}
+// hover on wide screens: the case holds still, turns to face you and steps forward
 cards.forEach(c=>{
   c.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'&&e.pointerType!=='pen')return;c.classList.add('on');row.classList.add('hov');
-    if(wide.matches){foc=c;aim(c,!page.classList.contains('focus'));page.classList.add('focus');setTimeout(()=>{if(foc===c)aim(c);},640);}if(reduce.matches)play();});
+    if(wide.matches){foc=c;page.classList.add('focus');}if(reduce.matches)play();});
   c.addEventListener('pointerleave',()=>{c.classList.remove('on');row.classList.remove('hov');if(foc===c){foc=null;setTimeout(()=>{if(!foc)page.classList.remove('focus');},90);}if(reduce.matches)play();});
   c.addEventListener('focus',()=>c.classList.add('on'));c.addEventListener('blur',()=>c.classList.remove('on'));});
 let rq=0;addEventListener('resize',()=>{if(!isOpen||rq)return;rq=requestAnimationFrame(()=>{rq=0;layout();play();});});
