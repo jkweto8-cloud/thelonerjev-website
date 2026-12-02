@@ -654,6 +654,25 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 .sh-map{background:radial-gradient(ellipse 70% 80% at 50% 45%,rgba(122,9,11,.45) 0%,rgba(104,6,7,0) 70%)}
 .sh-map::before,.sh-map::after{display:none}
 .sh-stats,.sh-key{text-shadow:0 0 14px rgba(40,3,4,.95),0 1px 3px rgba(17,3,4,.8)}
+/* the details card: full city, venue and date, plus where a click goes; its arrow follows the pin when the card is kept inside the map */
+.sh-tip em{display:block;margin-top:8px;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#A50E16}
+.sh-tip::after{left:calc(50% + var(--ax,0px))}
+/* the page menu (same look as the shop): under the logo, a column on desktop, two short rows in the empty top of the map on smaller screens */
+.sh-head{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + clamp(16px,2.6vh,28px) + clamp(54px,5.2vw,80px) + 14px);left:clamp(16px,3vw,44px);right:clamp(16px,3vw,44px)}
+.sh-head .sx-menu{flex-direction:row;flex-wrap:wrap;gap:0 18px}
+.sh-head .sx-menu a{padding:5px 0;gap:8px}
+.sh-head .sx-menu .k{font-size:13px}
+.sh-head .sx-menu .l{font-size:10px;letter-spacing:.22em}
+.sh-head .sx-menu a.cur .l::after{bottom:-5px}
+.shows.play .sh-head{animation:sxFade .9s ease .5s both}
+@media (min-width:1000px){
+  .sh-head{top:calc(env(safe-area-inset-top,0px) + clamp(16px,2.6vh,28px) + clamp(54px,5.2vw,80px) + 20px);right:auto}
+  .sh-head .sx-menu{flex-direction:column;gap:0}
+  .sh-head .sx-menu a{padding:7px 0;gap:12px}
+  .sh-head .sx-menu .k{font-size:17px}
+  .sh-head .sx-menu .l{font-size:clamp(11px,.85vw,13px);letter-spacing:.34em}
+  .sh-head .sx-menu a.cur .l::after{bottom:-7px}
+}
 /* credit for the artwork (same look as the shop page): end of the dates on phones, bottom-left under the stats on desktop */
 .sh-credit{margin:clamp(28px,5vh,48px) 0 0;font-weight:700;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.66);text-shadow:0 0 14px rgba(40,3,4,.95),0 1px 3px rgba(17,3,4,.8)}
 .sh-credit b{color:#fff;font-size:12px;letter-spacing:.06em;text-transform:none;margin-left:.4em}
@@ -663,7 +682,7 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
   .sh-map canvas{-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%),linear-gradient(270deg,transparent,#000 22%);-webkit-mask-composite:source-in;
     mask-image:linear-gradient(180deg,transparent,#000 30%),linear-gradient(270deg,transparent,#000 22%);mask-composite:intersect}
 }
-@media (prefers-reduced-motion: reduce){.shows.play .sh-art::before{animation:none}}
+@media (prefers-reduced-motion: reduce){.shows.play .sh-art::before{animation:none}.shows.play .sh-head{animation:none}}
 
 .sh-key{position:absolute;z-index:2;top:clamp(20px,4vh,40px);right:clamp(16px,3vw,48px);display:flex;gap:18px;font-family:var(--hel);font-size:10px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.75)}
 .sh-key span{display:flex;align-items:center;gap:8px}
@@ -1739,7 +1758,8 @@ const page=document.getElementById('shows');
 const D=Math.PI/180, PX=lon=>lon*D, PY=lat=>-1.25*Math.log(Math.tan(Math.PI/4+0.4*lat*D));
 const dots=[];(()=>{let lat=LAND.lat0;for(const rl of LAND.rows){let x=0,land=false;for(const c of rl){if(land)for(let k=0;k<c;k++){const lon=-180+LAND.step/2+(x+k)*LAND.step;dots.push(PX(lon),PY(lat));}x+=c;land=!land;}lat-=LAND.step;}})();
 const DOTS=new Float32Array(dots);
-let shows=[],cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:-.4,s:100},tgt={x:0,y:-.4,s:100},fit=null,hot=-1,route=0,running=false,last=0,openedAt=0,tip;
+let shows=[],cv,ctx,W=0,H=0,dpr=1,cam={x:0,y:-.4,s:100},tgt={x:0,y:-.4,s:100},fit=null,hot=-1,route=0,running=false,last=0,openedAt=0,tip,anc=null,tipW=200;
+const navPages=()=>[...document.querySelectorAll('.menu-item')].filter(m=>!m.dataset.toggle&&!m.classList.contains('locked'));
 function row(s,i,up){const [y,m,dd]=s.date.split('-');
   return `<li class="sh-row ${up?'up':'past'} m-rv" data-i="${i}"><a href="${s.url}" target="_blank" rel="noopener">
    <span class="sh-date"><span class="mo">${MO[+m-1]}</span><span class="dy">${dd}</span><span class="yr">${y}</span></span>
@@ -1753,6 +1773,7 @@ function render(list){
   const countries=new Set(shows.map(s=>s.city.split(',').pop().trim())).size;
   page.innerHTML=`<div class="sh-art" aria-hidden="true"></div><div class="m-grain" aria-hidden="true"></div>
   <button class="m-home" id="sh-home" aria-label="Back to home"><img src="logo.png" alt="jev."></button>
+  <header class="sh-head"><nav class="sx-menu" aria-label="Pages">${navPages().map(m=>`<a href="#" data-label="${esc(m.dataset.label)}"${m.dataset.label==='Shows'?' class="cur" aria-current="page"':''}><span class="k" aria-hidden="true">${esc(m.dataset.kanji)}</span><span class="l">${esc(m.dataset.label)}</span></a>`).join('')}</nav></header>
   <section class="sh-wrap" aria-label="Shows">
     <div class="sh-map" id="sh-map"><canvas id="sh-cv" role="img" aria-label="Map of jev. show locations"></canvas><div class="sh-tip" id="sh-tip"></div>
       <div class="sh-stats" aria-hidden="true"><div><b>${shows.length}</b><span>Shows</span></div><div><b>${new Set(shows.map(s=>s.city)).size}</b><span>Cities</span></div><div><b>${countries}</b><span>Countries</span></div></div>
@@ -1769,14 +1790,24 @@ function render(list){
   const IB=document.querySelector('.ib')?document.querySelector('.ib').outerHTML:'';
   page.querySelectorAll('.sh-city,.sh-empty .m-ink').forEach(el=>{if(IB&&!el.querySelector('.ib'))el.insertAdjacentHTML('afterbegin',IB);});
   page.querySelector('#sh-home').addEventListener('click',()=>document.getElementById('back').click());
+  page.querySelector('.sh-head .sx-menu').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
+    if(a.dataset.label==='Shows'){page.scrollTop=0;if(window.__docScroll)scrollTo({top:0,behavior:'smooth'});return;}
+    window.birdFlood&&birdFlood.swap(a.dataset.label);});
   page.querySelectorAll('.sh-row').forEach(r=>{const i=+r.dataset.i;r.addEventListener('mouseenter',()=>focusShow(i,true));r.addEventListener('mouseleave',()=>focusShow(-1,true));
     r.addEventListener('focusin',()=>focusShow(i,true));r.addEventListener('focusout',()=>focusShow(-1,true));});
   cv=page.querySelector('#sh-cv');ctx=cv.getContext('2d');tip=page.querySelector('#sh-tip');
-  cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),i=pick(e.clientX-r.left,e.clientY-r.top);cv.style.cursor=i>=0?'pointer':'default';if(i!==hot)focusShow(i,false);});
+  // hovering a pin holds it: the map stops moving and zooms in around the pin, which stays under the cursor
+  cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,i=pick(mx,my);
+    if(anc&&hot>=0){const[hx,hy]=toScreen(shows[hot].x,shows[hot].y),dh=Math.hypot(hx-mx,hy-my);
+      if(i>=0&&i!==hot){const[jx,jy]=toScreen(shows[i].x,shows[i].y);if(Math.hypot(jx-mx,jy-my)<dh-3)hold(i);}
+      else if(i<0&&dh>52)focusShow(-1,false);}
+    else if(i>=0)hold(i);
+    cv.style.cursor=(i>=0||anc)?'pointer':'default';});
   cv.addEventListener('pointerleave',()=>{focusShow(-1,false);tiltT=54*D;swayT=0;});
-  page.querySelector('#sh-map').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||reduce)return;const r=e.currentTarget.getBoundingClientRect();tiltT=(50+((e.clientY-r.top)/r.height)*10)*D;swayT=-((e.clientX-r.left)/r.width-.5)*40;go();});
-  cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),i=pick(e.clientX-r.left,e.clientY-r.top);if(i<0)return;
-    if(e.pointerType==='touch'&&hot!==i){focusShow(i,false);return;}window.open(shows[i].url,'_blank','noopener');});
+  page.querySelector('#sh-map').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||reduce||anc)return;const r=e.currentTarget.getBoundingClientRect();tiltT=(50+((e.clientY-r.top)/r.height)*10)*D;swayT=-((e.clientX-r.left)/r.width-.5)*40;go();});
+  cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),i=pick(e.clientX-r.left,e.clientY-r.top);
+    if(i<0){if(e.pointerType==='touch'){if(anc)focusShow(-1,false);return;}if(!anc||hot<0)return;}
+    if(i>=0&&e.pointerType==='touch'&&hot!==i){hold(i);return;}window.open(shows[i>=0?i:hot].url,'_blank','noopener');});
   size();computeFit();if(page.classList.contains('on'))arm();
 }
 function size(){if(!cv)return;const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
@@ -1784,10 +1815,14 @@ function bounds(pts,pad){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{x0=Ma
   const w=Math.max(x1-x0,.25),h=Math.max(y1-y0,.18);return{x:(x0+x1)/2,y:(y0+y1)/2+h*.08,s:Math.min(W/(w*(1+pad)),H/(h*(1+pad*2.2)))};}
 function computeFit(){if(!W)return;fit=shows.length?bounds(shows,.3):{x:0,y:-.55,s:W/6.6};fit.y+=0.02;}
 function worldView(){return{x:.2,y:-.5,s:Math.min(W/6.4,H/3.2)};}
-function focusShow(i,fromList){hot=i;page.querySelectorAll('.sh-row').forEach(r=>r.classList.toggle('hot',+r.dataset.i===i&&!fromList));
-  if(i>=0){const s=shows[i];Object.assign(tgt,{x:s.x,y:s.y,s:Math.max(fit.s*1.6,Math.min(fit.s*2.6,760))});
-    const [y,m,d]=s.date.split('-');tip.innerHTML=`<b>${esc(s.city.split(',')[0])}</b><span>${esc(s.venue)} · ${MO[+m-1]} ${+d}, ${y}</span>`;tip.classList.add('on');}
+function showTip(s){const [y,m,d]=s.date.split('-');tip.innerHTML=`<b>${esc(s.city)}</b><span>${esc(s.venue)} · ${MO[+m-1]} ${+d}, ${y}</span><em>${s.up?'Tickets':'Event'} ↗</em>`;tip.classList.add('on');tipW=tip.offsetWidth||tipW;}
+function focusShow(i,fromList){anc=null;hot=i;page.querySelectorAll('.sh-row').forEach(r=>r.classList.toggle('hot',+r.dataset.i===i&&!fromList));
+  if(i>=0){const s=shows[i];Object.assign(tgt,{x:s.x,y:s.y,s:Math.max(fit.s*1.6,Math.min(fit.s*2.6,760))});showTip(s);}
   else{Object.assign(tgt,fit);tip.classList.remove('on');}go();}
+// focus from the map itself: freeze the tilt and sway where they are and zoom in about the pin, so it never runs away from the cursor
+function hold(i){if(!fit)return;const s=shows[i];tiltT=tilt;swayT=sway;
+  anc={x:s.x,y:s.y,u:(s.x-cam.x)*cam.s,v:(s.y-cam.y)*cam.s};tgt.s=Math.max(cam.s,Math.min(fit.s*2.2,760));
+  hot=i;page.querySelectorAll('.sh-row').forEach(r=>r.classList.toggle('hot',+r.dataset.i===i));showTip(s);go();}
 // --- 2.5D: the flat map is laid on a tilted plane and seen in perspective ---
 let tilt=54*D,tiltT=54*D,sway=0,swayT=0;const FOC=1150;
 function proj(x,y,h){ // map coords -> screen, h = height above the ground in px
@@ -1825,22 +1860,23 @@ function draw(now){const t=now/1000;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearR
   // pins: a shadow on the ground, a thin stem, and a head floating above. Upcoming = green and pulsing, past = grey
   const order=shows.map((s,i)=>[s,i,proj(s.x,s.y,0)[1]]).sort((a,b)=>a[2]-b[2]);
   order.forEach(([s,i])=>{const g0=proj(s.x,s.y,0),on=i===hot,hd=proj(s.x,s.y,PIN*(on?1.5:s.up?1.15:.85)),pulse=(t*.8+i*.17)%1,k=hd[2];
+    const dim=hot>=0&&!on;ctx.save();if(dim)ctx.globalAlpha=.4;
     ctx.fillStyle=s.up?'rgba(12,3,4,.6)':'rgba(12,3,4,.4)';ctx.beginPath();ctx.ellipse(g0[0],g0[1],7*g0[2],7*g0[2]*Math.max(.4,c),0,0,6.2832);ctx.fill();
     ctx.strokeStyle=on?'#fff':s.up?'rgba(120,245,160,.9)':'rgba(200,190,190,.45)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(g0[0],g0[1]);ctx.lineTo(hd[0],hd[1]);ctx.stroke();
     if(s.up){ctx.strokeStyle=`rgba(70,235,130,${.8*(1-pulse)})`;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(hd[0],hd[1],(7+pulse*(on?28:20))*k,0,6.2832);ctx.stroke();}
-    ctx.fillStyle=s.up?(on?'#7dffad':'#2fdc6f'):(on?'#f2eded':'#9c9494');ctx.globalAlpha=s.up||on?1:.85;
-    ctx.beginPath();ctx.arc(hd[0],hd[1],(on?8:s.up?7:5)*k,0,6.2832);ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=2;ctx.strokeStyle='#680607';ctx.stroke();});
+    ctx.fillStyle=s.up?(on?'#7dffad':'#2fdc6f'):(on?'#f2eded':'#9c9494');ctx.globalAlpha=(s.up||on?1:.85)*(dim?.4:1);
+    ctx.beginPath();ctx.arc(hd[0],hd[1],(on?8:s.up?7:5)*k,0,6.2832);ctx.fill();ctx.globalAlpha=dim?.4:1;ctx.lineWidth=2;ctx.strokeStyle='#680607';ctx.stroke();ctx.restore();});
   // city names, skipping any that would collide with one already placed
   ctx.font='700 11px "Helvetica Neue",Helvetica,Arial,sans-serif';ctx.textBaseline='middle';const boxes=[];
   shows.map((s,i)=>[s,i]).sort((a,b)=>b[0].up-a[0].up).forEach(([s,i])=>{if(i===hot)return;const[sx,sy]=toScreen(s.x,s.y),txt=s.city.split(',')[0].toUpperCase(),w=ctx.measureText(txt).width;
     const bx=sx+12,by=sy-8,bw=w+4,bh=16;if(bx<0||bx+bw>W||by<0||by+bh>H)return;
     if(boxes.some(b=>bx<b[0]+b[2]&&bx+bw>b[0]&&by<b[1]+b[3]&&by+bh>b[1]))return;boxes.push([bx,by,bw,bh]);
-    ctx.save();ctx.shadowColor='rgba(17,3,4,.9)';ctx.shadowBlur=6;ctx.fillStyle=s.up?'#9dffbf':'rgba(237,230,216,.88)';ctx.fillText(txt,bx,sy);ctx.restore();});
-  if(hot>=0){const[sx,sy]=proj(shows[hot].x,shows[hot].y,PIN*1.5);tip.style.transform=`translate(${sx}px,${sy}px) translate(-50%,calc(-100% - 18px))`;}
+    ctx.save();if(hot>=0)ctx.globalAlpha=.35;ctx.shadowColor='rgba(17,3,4,.9)';ctx.shadowBlur=6;ctx.fillStyle=s.up?'#9dffbf':'rgba(237,230,216,.88)';ctx.fillText(txt,bx,sy);ctx.restore();});
+  if(hot>=0){const[sx,sy]=proj(shows[hot].x,shows[hot].y,PIN*1.5),tx=Math.max(tipW/2+10,Math.min(W-tipW/2-10,sx));tip.style.setProperty('--ax',(sx-tx).toFixed(1)+'px');tip.style.transform=`translate(${tx}px,${sy}px) translate(-50%,calc(-100% - 18px))`;}
 }
 function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
   const k=1-Math.exp(-dt*(now-openedAt<2600?1.6:4.2));
-  cam.x+=(tgt.x-cam.x)*k;cam.y+=(tgt.y-cam.y)*k;cam.s*=Math.pow(tgt.s/cam.s,k);
+  cam.s*=Math.pow(tgt.s/cam.s,k);if(anc){cam.x=anc.x-anc.u/cam.s;cam.y=anc.y-anc.v/cam.s;}else{cam.x+=(tgt.x-cam.x)*k;cam.y+=(tgt.y-cam.y)*k;}
   const kk=1-Math.exp(-dt*3);tilt+=(tiltT-tilt)*kk;sway+=(swayT-sway)*kk;
   if(now-openedAt>1400)route=Math.min(1,route+dt/2.6);
   draw(now);
