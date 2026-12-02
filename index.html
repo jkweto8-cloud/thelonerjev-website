@@ -657,21 +657,33 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 /* the details card: full city, venue and date, plus where a click goes; its arrow follows the pin when the card is kept inside the map */
 .sh-tip em{display:block;margin-top:8px;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#A50E16}
 .sh-tip::after{left:calc(50% + var(--ax,0px))}
-/* the page menu (same look as the shop): under the logo, a column on desktop, two short rows in the empty top of the map on smaller screens */
-.sh-head{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + clamp(16px,2.6vh,28px) + clamp(54px,5.2vw,80px) + 14px);left:clamp(16px,3vw,44px);right:clamp(16px,3vw,44px)}
-.sh-head .sx-menu{flex-direction:row;flex-wrap:wrap;gap:0 18px}
-.sh-head .sx-menu a{padding:5px 0;gap:8px}
-.sh-head .sx-menu .k{font-size:13px}
-.sh-head .sx-menu .l{font-size:10px;letter-spacing:.22em}
-.sh-head .sx-menu a.cur .l::after{bottom:-5px}
+/* the page menu (same look as the shop) on Shows, Music and Contact: under the logo, a column on desktop, short rows on smaller screens */
+.sh-head,.pg-menu{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + clamp(16px,2.6vh,28px) + clamp(54px,5.2vw,80px) + 14px);left:clamp(16px,3vw,44px);right:clamp(16px,3vw,44px)}
+.sh-head .sx-menu,.pg-menu .sx-menu{flex-direction:row;flex-wrap:wrap;gap:0 18px}
+.sh-head .sx-menu a,.pg-menu .sx-menu a{padding:5px 0;gap:8px}
+.sh-head .sx-menu .k,.pg-menu .sx-menu .k{font-size:13px}
+.sh-head .sx-menu .l,.pg-menu .sx-menu .l{font-size:10px;letter-spacing:.22em}
+.sh-head .sx-menu a.cur .l::after,.pg-menu .sx-menu a.cur .l::after{bottom:-5px}
 .shows.play .sh-head{animation:sxFade .9s ease .5s both}
 @media (min-width:1000px){
-  .sh-head{top:calc(env(safe-area-inset-top,0px) + clamp(16px,2.6vh,28px) + clamp(54px,5.2vw,80px) + 20px);right:auto}
-  .sh-head .sx-menu{flex-direction:column;gap:0}
-  .sh-head .sx-menu a{padding:7px 0;gap:12px}
-  .sh-head .sx-menu .k{font-size:17px}
-  .sh-head .sx-menu .l{font-size:clamp(11px,.85vw,13px);letter-spacing:.34em}
-  .sh-head .sx-menu a.cur .l::after{bottom:-7px}
+  .sh-head,.pg-menu{top:calc(env(safe-area-inset-top,0px) + clamp(16px,2.6vh,28px) + clamp(54px,5.2vw,80px) + 20px);right:auto}
+  .sh-head .sx-menu,.pg-menu .sx-menu{flex-direction:column;gap:0}
+  .sh-head .sx-menu a,.pg-menu .sx-menu a{padding:7px 0;gap:12px}
+  .sh-head .sx-menu .k,.pg-menu .sx-menu .k{font-size:17px}
+  .sh-head .sx-menu .l,.pg-menu .sx-menu .l{font-size:clamp(11px,.85vw,13px);letter-spacing:.34em}
+  .sh-head .sx-menu a.cur .l::after,.pg-menu .sx-menu a.cur .l::after{bottom:-7px}
+}
+/* LonerTV: the menu sits in the top bar beside the wordmark on desktop, and on its own row under the bar on smaller screens */
+.music.play .pg-menu{animation:sxFade .9s ease .5s both}
+.v-top .pg-menu{position:absolute;top:calc(env(safe-area-inset-top,0px) + 68px);left:clamp(16px,4vw,60px);right:clamp(16px,4vw,60px)}
+@media (min-width:1000px){
+  .v-top .pg-menu{position:static;margin-left:clamp(10px,1.6vw,26px)}
+  .v-top .pg-menu .sx-menu{flex-direction:row;flex-wrap:nowrap;gap:0 clamp(14px,1.6vw,26px)}
+  .v-top .pg-menu .sx-menu a{padding:6px 0;gap:8px}
+  .v-top .pg-menu .sx-menu .k{font-size:14px}
+  .v-top .pg-menu .sx-menu .l{font-size:11px;letter-spacing:.24em}
+  .v-top .pg-menu .sx-menu a.cur .l::after{bottom:-6px}
+  .contact .ct-wrap{padding-top:clamp(290px,34vh,340px)}
 }
 /* credit for the artwork (same look as the shop page): end of the dates on phones, bottom-left under the stats on desktop */
 .sh-credit{margin:clamp(28px,5vh,48px) 0 0;font-weight:700;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.66);text-shadow:0 0 14px rgba(40,3,4,.95),0 1px 3px rgba(17,3,4,.8)}
@@ -682,7 +694,7 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
   .sh-map canvas{-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%),linear-gradient(270deg,transparent,#000 22%);-webkit-mask-composite:source-in;
     mask-image:linear-gradient(180deg,transparent,#000 30%),linear-gradient(270deg,transparent,#000 22%);mask-composite:intersect}
 }
-@media (prefers-reduced-motion: reduce){.shows.play .sh-art::before{animation:none}.shows.play .sh-head{animation:none}}
+@media (prefers-reduced-motion: reduce){.shows.play .sh-art::before{animation:none}.shows.play .sh-head,.music.play .pg-menu{animation:none}}
 
 .sh-key{position:absolute;z-index:2;top:clamp(20px,4vh,40px);right:clamp(16px,3vw,48px);display:flex;gap:18px;font-family:var(--hel);font-size:10px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.75)}
 .sh-key span{display:flex;align-items:center;gap:8px}
@@ -1391,6 +1403,17 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&(sec.classList.contains('on'
 })();
 </script>
 <script>
+(()=>{ // the page menu (same look as the shop and shows) for Music, Videos and Contact
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.pageMenu={
+  html(cur){const P=[...document.querySelectorAll('.menu-item')].filter(m=>!m.dataset.toggle&&!m.classList.contains('locked'));
+    return `<nav class="sx-menu" aria-label="Pages">${P.map(m=>`<a href="#" data-label="${esc(m.dataset.label)}"${m.dataset.label===cur?' class="cur" aria-current="page"':''}><span class="k" aria-hidden="true">${esc(m.dataset.kanji)}</span><span class="l">${esc(m.dataset.label)}</span></a>`).join('')}</nav>`;},
+  bind(page,cur){const n=page.querySelector('.pg-menu .sx-menu');if(!n)return;n.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
+    if(a.dataset.label===cur){page.scrollTop=0;if(window.__docScroll)scrollTo({top:0,behavior:'smooth'});return;}
+    window.birdFlood&&birdFlood.swap(a.dataset.label);});}};
+})();
+</script>
+<script>
 (()=>{ // ================= MUSIC PAGE =================
 /* -------- everything on this page comes from this one list --------
    Add a new release at the top (any type: "single", "album" or "feature") with its date,
@@ -1461,6 +1484,7 @@ function splitTitle(t){ // break long titles over two lines, each letter animate
 const page=document.getElementById('music');
 page.innerHTML=`<div class="m-grain" aria-hidden="true"></div>
 <button class="m-home" id="m-home" aria-label="Back to home"><img src="logo.png" alt="jev."></button>
+<div class="pg-menu">${pageMenu.html('Music')}</div>
 <header class="m-hero">
   <div class="m-photo" style="background-image:url(${IMG.hero})" aria-hidden="true"></div><div class="m-halo" aria-hidden="true"></div>
   <div class="m-hero-copy">
@@ -1558,6 +1582,7 @@ function arm(){page.querySelectorAll('.m-rv').forEach((el,i)=>{el.classList.remo
 window.musicPage={open(){page.scrollTop=0;if(window.__docScroll)scrollTo(0,0);page.classList.remove('play');arm();page.classList.add('on');void page.offsetWidth;page.classList.add('play');},
   close(){closeLP();page.classList.remove('on','play');}};
 page.querySelectorAll('#m-home').forEach(b=>b.addEventListener('click',()=>document.getElementById('back').click()));
+pageMenu.bind(page,'Music');
 })();
 </script>
 <script>
@@ -1953,6 +1978,7 @@ const page=document.getElementById('videos');
 const top=VIDEOS.map((v,i)=>[v,i]).sort((a,b)=>(VIEWS[b[0].id]||0)-(VIEWS[a[0].id]||0));
 page.innerHTML=`<div class="v-intro" aria-hidden="true"><i></i><i></i><i></i><i></i><img src="logo.png" alt=""></div>
 <header class="v-top"><button class="m-home" id="v-home" aria-label="Back to home"><img src="logo.png" alt="jev."></button><span class="v-word">Loner<span>TV</span></span>
+  <div class="pg-menu v-nav">${pageMenu.html('Videos')}</div>
   <a class="v-sub" href="${CHANNEL}" target="_blank" rel="noopener">Subscribe</a></header>
 <section class="v-bill" aria-label="Featured video"><div class="bg" style="background-image:url(img-6136e86a46.jpg)"></div>
   <div class="v-bill-in"><div class="v-orig m-fade" style="--d:1.5s">${STAR}<span>RŌNIN original</span></div>
@@ -2001,6 +2027,7 @@ modal.addEventListener('click',e=>{if(e.target===modal)close();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&page.classList.contains('modal')){e.stopImmediatePropagation();close();}},true);
 page.querySelectorAll('.v-track-wrap').forEach(w=>{const tr=w.querySelector('.v-track');w.querySelectorAll('.v-arrow').forEach(a=>a.addEventListener('click',()=>tr.scrollBy({left:(a.classList.contains('l')?-1:1)*tr.clientWidth*.85})));});
 page.querySelector('#v-home').addEventListener('click',()=>document.getElementById('back').click());
+pageMenu.bind(page,'Videos');
 window.videosPage={open(){page.scrollTop=0;if(window.__docScroll)scrollTo(0,0);close();page.classList.remove('play');page.classList.add('on');void page.offsetWidth;page.classList.add('play');},close(){close();page.classList.remove('on','play');}};
 })();
 </script>
@@ -2009,12 +2036,13 @@ window.videosPage={open(){page.scrollTop=0;if(window.__docScroll)scrollTo(0,0);c
 const TEXT='+1 567 381 2481';             // jev.'s Laylo text line
 const CONTACT=[
   ['Bookings',[['mwhite@independentartistgroup.com'],['cbruck@independentartistgroup.com'],['DBolaji@wmeagency.com','EU']]],
-  ['Management',[['info@thelonerjev.com'],['harry@ikigaient.com']]]];
+  ['Management',[['eugene@thelonerjev.com'],['info@thelonerjev.com'],['admin@thelonerjev.com']]]];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const STAR='<span class="m-star" aria-hidden="true">★</span>';
 const page=document.getElementById('contact');
 page.innerHTML=`<div class="m-grain" aria-hidden="true"></div>
 <button class="m-home" id="ct-home" aria-label="Back to home"><img src="logo.png" alt="jev."></button>
+<div class="pg-menu">${pageMenu.html('Contact')}</div>
 <section class="m-sec ct-wrap" aria-label="Contact">
   <div class="m-label m-rv">${STAR}<b>Text jev.</b></div>
   <a class="ct-text m-rv" href="sms:${TEXT.replace(/[^+\d]/g,'')}" aria-label="Text jev. at ${TEXT}"><span class="ct-num">${TEXT}</span></a>
@@ -2024,6 +2052,7 @@ page.innerHTML=`<div class="m-grain" aria-hidden="true"></div>
 const IB=document.querySelector('.ib')?document.querySelector('.ib').outerHTML:'';
 page.querySelectorAll('.ct-num,.ct-mail span').forEach(el=>{if(IB&&!el.querySelector('.ib'))el.insertAdjacentHTML('afterbegin',IB);});
 page.querySelector('#ct-home').addEventListener('click',()=>document.getElementById('back').click());
+pageMenu.bind(page,'Contact');
 const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}}),{root:window.__docScroll?null:page,threshold:.1});
 window.contactPage={open(){page.scrollTop=0;if(window.__docScroll)scrollTo(0,0);page.classList.remove('play');page.querySelectorAll('.m-rv').forEach((el,i)=>{el.classList.remove('in');el.style.transitionDelay=i*80+'ms';io.observe(el);});page.classList.add('on');void page.offsetWidth;page.classList.add('play');},
   close(){page.classList.remove('on','play');}};
