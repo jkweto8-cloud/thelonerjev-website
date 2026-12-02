@@ -653,6 +653,7 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 @keyframes shArt{from{transform:none}to{transform:scale(1.045) translateY(-.8%)}}
 .sh-map{background:radial-gradient(ellipse 70% 80% at 50% 45%,rgba(122,9,11,.45) 0%,rgba(104,6,7,0) 70%)}
 .sh-map::before,.sh-map::after{display:none}
+.sh-stats,.sh-key{text-shadow:0 0 14px rgba(40,3,4,.95),0 1px 3px rgba(17,3,4,.8)}
 .sh-map canvas{-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 72%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 72%,transparent)}
 @media (min-width:1000px){
   .sh-map canvas{-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%),linear-gradient(270deg,transparent,#000 22%);-webkit-mask-composite:source-in;
@@ -1796,7 +1797,7 @@ function arcPts(a,b,N){const pts=[],dist=Math.hypot(b.x-a.x,b.y-a.y)*cam.s,lift=
 function draw(now){const t=now/1000;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
   // ground dots (black), smaller toward the horizon
   const spacing=LAND.step*D*cam.s,r0=Math.max(.8,Math.min(4.2,spacing*.34)),c=Math.cos(tilt),sn=Math.sin(tilt);
-  ctx.fillStyle='rgba(12,3,4,.82)';ctx.beginPath();
+  ctx.fillStyle='rgba(237,230,216,.32)';ctx.beginPath(); // Bone dots, so the map reads over the RONIN artwork
   for(let k=0;k<DOTS.length;k+=2){const u=(DOTS[k]-cam.x)*cam.s+sway,v=(DOTS[k+1]-cam.y)*cam.s,zc=-v*sn,kk=FOC/(FOC+zc);if(kk<=0)continue;
     const sx=W/2+u*kk,sy=H*.56+v*c*kk;if(sx<-6||sx>W+6||sy<-6||sy>H+6)continue;const r=r0*kk;ctx.moveTo(sx+r,sy);ctx.ellipse(sx,sy,r,r*Math.max(.45,c),0,0,6.2832);}
   ctx.fill();
@@ -1829,7 +1830,7 @@ function draw(now){const t=now/1000;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearR
   shows.map((s,i)=>[s,i]).sort((a,b)=>b[0].up-a[0].up).forEach(([s,i])=>{if(i===hot)return;const[sx,sy]=toScreen(s.x,s.y),txt=s.city.split(',')[0].toUpperCase(),w=ctx.measureText(txt).width;
     const bx=sx+12,by=sy-8,bw=w+4,bh=16;if(bx<0||bx+bw>W||by<0||by+bh>H)return;
     if(boxes.some(b=>bx<b[0]+b[2]&&bx+bw>b[0]&&by<b[1]+b[3]&&by+bh>b[1]))return;boxes.push([bx,by,bw,bh]);
-    ctx.fillStyle=s.up?'#9dffbf':'rgba(230,220,220,.5)';ctx.fillText(txt,bx,sy);});
+    ctx.save();ctx.shadowColor='rgba(17,3,4,.9)';ctx.shadowBlur=6;ctx.fillStyle=s.up?'#9dffbf':'rgba(237,230,216,.88)';ctx.fillText(txt,bx,sy);ctx.restore();});
   if(hot>=0){const[sx,sy]=proj(shows[hot].x,shows[hot].y,PIN*1.5);tip.style.transform=`translate(${sx}px,${sy}px) translate(-50%,calc(-100% - 18px))`;}
 }
 function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
