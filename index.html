@@ -463,7 +463,7 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 
 /* the row of pieces */
 .sx-wrap{position:relative;z-index:4;min-height:100vh;min-height:100svh}
-.sx-stage{--g:clamp(16px,1.8vw,34px);--top:max(calc(env(safe-area-inset-top,0px) + 150px),44vh,27vw);--w:min(13.6vw,calc((100vh - var(--top) - 76px) / 2.08),300px);--h:calc(var(--w) * 16 / 9);
+.sx-stage{--g:clamp(16px,1.8vw,34px);--top:max(calc(env(safe-area-inset-top,0px) + 150px),34vh,calc(24vw - 2vh));--w:min(18vw,calc((100vh - var(--top) - 34px) / 2.14),400px);--h:calc(var(--w) * 16 / 9);
   position:absolute;left:0;right:0;top:var(--top);perspective:1500px;perspective-origin:50% 20%}
 /* wide screens: the cases stand on a 3D ring that turns a little with the mouse */
 .sx-row{position:relative;height:calc(var(--h) + var(--w) * .3);transform-style:preserve-3d;transform:translateZ(calc(var(--r,800px) * -1)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
