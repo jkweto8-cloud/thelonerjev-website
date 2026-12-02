@@ -645,6 +645,20 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
   .sh-city{font-size:clamp(18px,1.8vw,28px)}
   .sh-empty .big{font-size:clamp(34px,4vw,64px)}
 }
+/* RONIN artwork behind the shows page, recoloured into the page red; it loads only when the page opens and breathes very slowly.
+   The map's own red backdrop is now see-through (its dots fade out with a mask instead of red bands) so the art runs behind the map too. */
+.sh-art{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.sh-art::before{content:"";position:absolute;inset:-3%;background:url(shows-art.webp) 50% 40%/cover no-repeat;transform-origin:50% 42%;opacity:0;transition:opacity 1.4s ease}
+.shows.play .sh-art::before{opacity:1;animation:shArt 36s ease-in-out infinite alternate}
+@keyframes shArt{from{transform:none}to{transform:scale(1.045) translateY(-.8%)}}
+.sh-map{background:radial-gradient(ellipse 70% 80% at 50% 45%,rgba(122,9,11,.45) 0%,rgba(104,6,7,0) 70%)}
+.sh-map::before,.sh-map::after{display:none}
+.sh-map canvas{-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 72%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 72%,transparent)}
+@media (min-width:1000px){
+  .sh-map canvas{-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%),linear-gradient(270deg,transparent,#000 22%);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(180deg,transparent,#000 30%),linear-gradient(270deg,transparent,#000 22%);mask-composite:intersect}
+}
+@media (prefers-reduced-motion: reduce){.shows.play .sh-art::before{animation:none}}
 
 .sh-key{position:absolute;z-index:2;top:clamp(20px,4vh,40px);right:clamp(16px,3vw,48px);display:flex;gap:18px;font-family:var(--hel);font-size:10px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.75)}
 .sh-key span{display:flex;align-items:center;gap:8px}
@@ -1732,7 +1746,7 @@ function render(list){
   const up=shows.map((s,i)=>[s,i]).filter(([s])=>s.up).sort((a,b)=>a[0].date.localeCompare(b[0].date));
   const past=shows.map((s,i)=>[s,i]).filter(([s])=>!s.up).sort((a,b)=>b[0].date.localeCompare(a[0].date));
   const countries=new Set(shows.map(s=>s.city.split(',').pop().trim())).size;
-  page.innerHTML=`<div class="m-grain" aria-hidden="true"></div>
+  page.innerHTML=`<div class="sh-art" aria-hidden="true"></div><div class="m-grain" aria-hidden="true"></div>
   <button class="m-home" id="sh-home" aria-label="Back to home"><img src="logo.png" alt="jev."></button>
   <section class="sh-wrap" aria-label="Shows">
     <div class="sh-map" id="sh-map"><canvas id="sh-cv" role="img" aria-label="Map of jev. show locations"></canvas><div class="sh-tip" id="sh-tip"></div>
