@@ -1608,10 +1608,9 @@ const SHOP={
     {handle:'essential-heavyweight-cotton-t-shirt',name:'ronin heavyweight tee',vid:'ronin-heavy-tee',
      imgs:['ronin-heavy-tee-front-2.webp','ronin-heavy-tee-back-2.webp'],
      sizes:{XS:[48146491670612,27],S:[48146491703380,27],M:[48146491736148,27],L:[48146491768916,27],XL:[48146491801684,27],'2XL':[48146491834452,27]}},
-    {handle:'loner-unisex-heavy-blend™-full-zip-hooded-sweatshirt',name:'LONER Full Zip Hoodie',
-     ext:'https://jkweto8.wixsite.com/thelonerjev/product-page/loner-unisex-heavy-blend-full-zip-hooded-sweatshirt', // sold on the Wix store, not Shopify
+    {handle:'loner-unisex-heavy-blend™-full-zip-hooded-sweatshirt-1',name:'LONER Full Zip Hoodie', // on Shopify (Printify) since Dec 5, 2026
      imgs:['img-5a98535b81.webp','img-0bfa6c1136.webp'],
-     sizes:{S:[0,47.72],M:[0,47.72],L:[0,47.72],XL:[0,47.72],'2XL':[0,47.72],'3XL':[0,47.72]}}],
+     sizes:{S:[48902195183700,50],M:[48902195216468,50],L:[48902195249236,50],XL:[48902195282004,50],'2XL':[48902195314772,55],'3XL':[48902195347540,60]}}],
   cur:'US$'
 };
 const ORDER=['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
@@ -1747,7 +1746,7 @@ const onMQ=()=>{if(isOpen){layout();play();}};
 (()=>{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
   fetch('/api/shop',{signal:ctl.signal}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{clearTimeout(t);if(!j||!j.ok||!Array.isArray(j.products))return;
     const live=Object.fromEntries(j.products.map(p=>[p.handle,p]));
-    SHOP.products.forEach(p=>{if(p.ext)return; // the hoodie's price and stock come from the Wix store, not Shopify
+    SHOP.products.forEach(p=>{if(p.ext)return; // a piece linked to another store keeps its built-in prices
       const l=live[p.handle];if(!l){p.list.forEach(s=>p.avail[s]=false);return;} // taken down in the store
       p.list.forEach(s=>p.avail[s]=false);
       l.variants.forEach(v=>{const s=String(v.size||'').toUpperCase().replace(/^XXL$/,'2XL');if(!p.sizes[s])return;p.sizes[s]=[v.id,v.price];p.avail[s]=!!v.available;});});
