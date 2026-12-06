@@ -532,7 +532,9 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
   .sx-name,.sx-price{font-size:clamp(10px,.8vw,13px)}
   /* hover = focus: the case holds still, turns to face you and steps forward; nothing follows the mouse */
   .sx-lift{transition:transform .7s cubic-bezier(.22,.9,.24,1),filter .5s}
-  .sx-card.on .sx-lift{transform:rotateY(calc((var(--a,0deg) + var(--ry,0deg)) * -1)) rotateX(calc(var(--rx,0deg) * -1)) translateX(var(--fx,0px)) translateY(calc(var(--w) * -.12)) translateZ(130px)}
+  .sx-card.on .sx-lift{transform:rotateY(calc((var(--a,0deg) + var(--ry,0deg)) * -1)) rotateX(calc(var(--rx,0deg) * -1)) translateX(var(--fx,0px)) translateY(calc(var(--w) * var(--fyk,-.12))) translateZ(130px)}
+  /* the stepped-forward case only answers the mouse over its own spot, so it never blocks the case next to it */
+  .sx-card.on .sx-lift{pointer-events:none}
   .sx-row.hov .sx-card:not(.on) .sx-lift{filter:brightness(.5) saturate(.75)}
   .sx-card.on .sx-panel{box-shadow:0 0 0 1px rgba(255,240,226,.85)}
   .sx-panel::before{transition:opacity .45s}
@@ -1711,8 +1713,8 @@ addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/inner
 // wide screens: the cases stand on a ring (R is its radius, so neighbours don't touch); small screens: each piece turns away as it leaves the middle
 function layout(){
   if(wide.matches){const w=cards[0].offsetWidth||200,step=17,R=(w*1.12/2)/Math.sin(step*Math.PI/360);row.style.setProperty('--r',R.toFixed(1)+'px');
-    cards.forEach((c,i)=>{c.style.transform='';c.style.zIndex='';c.style.setProperty('--a',((i-(N-1)/2)*step).toFixed(2)+'deg');c.style.setProperty('--fx',(-(i-(N-1)/2)*w*.34).toFixed(1)+'px');});}
-  else{row.style.removeProperty('--r');cards.forEach(c=>{c.style.removeProperty('--a');c.style.removeProperty('--fx');});flow();}
+    cards.forEach((c,i)=>{c.style.transform='';c.style.zIndex='';c.style.setProperty('--a',((i-(N-1)/2)*step).toFixed(2)+'deg');const d=i-(N-1)/2;c.style.setProperty('--fx',(-d*w*.1).toFixed(1)+'px');c.style.setProperty('--fyk',Math.abs(d)>=2?'0':'-.12');});}
+  else{row.style.removeProperty('--r');cards.forEach(c=>{c.style.removeProperty('--a');c.style.removeProperty('--fx');c.style.removeProperty('--fyk');});flow();}
   where();
 }
 function flow(){
