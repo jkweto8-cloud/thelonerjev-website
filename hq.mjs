@@ -155,22 +155,64 @@ function merge(aggs) {
   }
   return M;
 }
-// a short version of each visit for the "recent visits" list
+// each visit as it's kept for the People pages: every step in order, how long they stayed and how far they scrolled
+// on each page, and where on the page each click landed
+const cut = (n) => (n === null || n === undefined || n === "" || !isFinite(+n) ? null : +(+n).toFixed(3));
 function slim(x) {
   const ev = [];
   for (const e of x.ev) {
-    if (ev.length >= 120) break;
+    if (ev.length >= 160) break;
     if (e[0] === "s") ev.push([e[1], "s", e[2]]);
-    else if (e[0] === "c") ev.push([e[1], "c", e[2], e[3], category(e[5], e[4] || "") || "", e[4] || ""]);
+    else if (e[0] === "d") ev.push([e[1], "d", e[2], Math.min(100, Math.max(0, Math.round(+e[3] || 0))), Math.max(0, Math.min(Math.round(+e[4] || 0), 3 * 3600e3))]);
+    else if (e[0] === "c") ev.push([e[1], "c", e[2], e[3] || "", category(e[5], e[4] || "") || "", e[4] || "", e[5] || "", cut(e[6]), cut(e[7]), +e[8] || 0]);
     else if (e[0] === "i") ev.push([e[1], "i", e[2]]);
     else if (e[0] === "g") ev.push([e[1], "g", +e[2], e[3] || ""]);
     else if (e[0] === "b") ev.push([e[1], "b"]);
     else if (e[0] === "x") ev.push([e[1], "x"]);
   }
   const m = x.m;
-  return { v: x.v, s: x.s, last: x.last, d: x.dur, cc: m.cc, cn: m.cn, ct: m.ct, rg: m.rg, dev: m.dev, br: m.br, os: m.os, src: m.src, ref: m.r, camp: m.u && m.u.campaign || "",
-    land: x.real[0] || x.secs[0] || "home", path: x.secs, sg: x.sg, out: [...new Set(x.outs.map((o) => o.cat))], ev };
+  return { v: x.v, u: m.vid || "", s: x.s, last: x.last, d: x.dur, cc: m.cc, cn: m.cn, ct: m.ct, rg: m.rg, dev: m.dev, br: m.br, os: m.os, src: m.src, ref: m.r, camp: m.u && m.u.campaign || "",
+    p: m.p || "", vw: +m.vw || 0, vh: +m.vh || 0, l: m.l || "", land: x.real[0] || x.secs[0] || "home", path: x.secs, sg: x.sg, out: [...new Set(x.outs.map((o) => o.cat))], ev };
 }
+
+// ---------- people: one person's visits on one day ----------
+// a person is everyone with the same daily visitor code (same device and connection, that day). The code changes
+// at midnight, so the same fan shows up as a new person the next day. Older visits without a code count alone.
+const pid = (x) => (x.u ? x.u : "v" + x.v);
+const bounced = (x) => (x.path || []).filter((p) => p !== "welcome").length <= 1 && !(x.ev || []).some((e) => e[1] === "c") && (x.d || 0) < 10000;
+const nickname = (key) => 1000 + (parseInt(key.replace(/^v/, "").slice(0, 7), 36) % 9000);
+function person(day, key, vs) {
+  vs = vs.slice().sort((a, b) => a.s - b.s);
+  const first = vs[0], placed = vs.find((x) => x.cc) || first;
+  const pages = [], srcs = [], out = new Set(), items = new Set(), labels = new Set();
+  let clicks = 0, d = 0, last = 0, sg = 0, camp = "", latest = first;
+  for (const x of vs) {
+    d += x.d || 0; if ((x.last || x.s) >= last) { last = x.last || x.s; latest = x; }
+    if (x.sg) sg = 1; if (!camp && x.camp) camp = x.camp; if (!srcs.includes(x.src)) srcs.push(x.src);
+    for (const s of x.path || []) if (s !== "welcome" && !pages.includes(s)) pages.push(s);
+    (x.out || []).forEach((o) => out.add(o));
+    for (const e of x.ev || []) { if (e[1] === "c") { clicks++; if (e[3]) labels.add(e[3]); } else if (e[1] === "i") items.add(e[2]); }
+  }
+  const lev = latest.ev || [], le = lev[lev.length - 1];
+  const p = { k: `${day}.${key}`, no: nickname(key), day, n: vs.length, s: first.s, last, d, cc: placed.cc || "", cn: placed.cn || "", ct: placed.ct || "", rg: placed.rg || "",
+    dev: first.dev, br: first.br, os: first.os, src: first.src, srcs, ref: first.ref || "", camp, land: first.land, pages, sg, out: [...out], clicks, items: [...items],
+    bounce: vs.every(bounced), live: Date.now() - last < 180e3 && !(le && le[1] === "x") };
+  // words to search by (not sent to the page)
+  const kind = p.os === "iOS" ? (p.dev === "Tablet" ? "ipad" : "iphone") : p.os === "Android" ? "android " + (p.dev === "Tablet" ? "tablet" : "phone") : p.os === "macOS" ? "mac computer" : p.dev === "Desktop" ? "computer pc" : "";
+  Object.defineProperty(p, "q", { enumerable: false, value: [p.no, p.ct, p.rg, p.cn, p.cc, ...srcs, p.ref, camp, p.br, p.os, p.dev, kind, ...pages, ...items, ...out, ...labels].join(" ").toLowerCase() });
+  return p;
+}
+function peopleOf(day, visits) {
+  const by = new Map();
+  for (const x of visits || []) { const k = pid(x); if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
+  return [...by].map(([k, vs]) => person(day, k, vs));
+}
+const DID = {
+  sg: (p) => p.sg, Store: (p) => p.out.includes("Store"), Tickets: (p) => p.out.includes("Tickets"), Streaming: (p) => p.out.includes("Streaming"),
+  Socials: (p) => p.out.includes("Socials"), Contact: (p) => p.out.includes("Contact"), merch: (p) => p.items.length > 0, again: (p) => p.n > 1,
+  long: (p) => p.d >= 120e3, bounce: (p) => p.bounce,
+};
+const SORTS = { long: (a, b) => b.d - a.d, clicks: (a, b) => b.clicks - a.clicks || b.d - a.d, pages: (a, b) => b.pages.length - a.pages.length || b.d - a.d };
 
 // ---------- reading a day ----------
 async function rawBatches(store, day) {
@@ -179,8 +221,9 @@ async function rawBatches(store, day) {
   return { keys: blobs.map((b) => b.key), batches: files.flatMap((f) => (f && f.b) || []) };
 }
 // finished days are boiled down once into a small totals file and a visits file; the raw notes are then cleared
+const isFinished = (day, today) => day < today && (day < shift(today, -1) || hourOf(Date.now()) >= 3);
 async function dayData(store, day, today, wantVisits) {
-  const finished = day < today && (day < shift(today, -1) || hourOf(Date.now()) >= 3);
+  const finished = isFinished(day, today);
   if (finished) {
     const agg = await store.get(`agg/${day}`, { type: "json" });
     if (agg) return { agg, visits: wantVisits ? (await store.get(`vis/${day}`, { type: "json" })) || [] : null };
@@ -197,6 +240,23 @@ async function dayData(store, day, today, wantVisits) {
     }
   }
   return { agg, visits: slimmed, live: day === today ? visits : null };
+}
+// a finished day never changes, so its visits are kept in memory for a while (People pages read many days)
+const kept = new Map();
+async function dayVisits(store, day, today) {
+  const finished = isFinished(day, today);
+  if (finished && kept.has(day)) return kept.get(day);
+  const vis = (await dayData(store, day, today, true)).visits || [];
+  if (finished) { kept.set(day, vis); if (kept.size > 120) kept.delete(kept.keys().next().value); }
+  return vis;
+}
+function rangeOf(url, today) {
+  const r = url.searchParams.get("range") || "7";
+  let from = today, to = today;
+  if (/^\d+$/.test(r)) from = shift(today, -(Math.min(366, Math.max(1, +r)) - 1));
+  else if (r === "yesterday") from = to = shift(today, -1);
+  else if (r === "custom") { const D = /^\d{4}-\d{2}-\d{2}$/; from = url.searchParams.get("from") || ""; to = url.searchParams.get("to") || ""; if (!D.test(from) || !D.test(to) || from > to) from = to = today; }
+  return { from, to, days: daysBetween(from, to > today ? today : to) };
 }
 
 export default async (req, context) => {
@@ -226,27 +286,49 @@ export default async (req, context) => {
   const url = new URL(req.url);
   if (url.searchParams.get("ping")) return json({ ok: true });
   const today = dayOf(Date.now());
-  const r = url.searchParams.get("range") || "7";
-  let from = today, to = today;
-  if (/^\d+$/.test(r)) from = shift(today, -(Math.min(366, Math.max(1, +r)) - 1));
-  else if (r === "yesterday") from = to = shift(today, -1);
-  else if (r === "custom") { const D = /^\d{4}-\d{2}-\d{2}$/; from = url.searchParams.get("from") || ""; to = url.searchParams.get("to") || ""; if (!D.test(from) || !D.test(to) || from > to) from = to = today; }
-  const days = daysBetween(from, to > today ? today : to);
 
-  // recent visits come from the newest days only
+  // one person: every visit they made that day, step by step
+  const pk = url.searchParams.get("person");
+  if (pk !== null) {
+    const m = /^(\d{4}-\d{2}-\d{2})\.([a-z0-9]{6,25})$/.exec(pk);
+    if (!m || m[1] > today) return json({ ok: false, error: "That person isn't here." }, 404);
+    const visits = (await dayVisits(store, m[1], today)).filter((x) => pid(x) === m[2]).sort((a, b) => a.s - b.s);
+    if (!visits.length) return json({ ok: false, gone: true, error: "That person isn't here anymore." }, 404);
+    return json({ ok: true, today, generated: Date.now(), person: person(m[1], m[2], visits), visits });
+  }
+
+  const { from, to, days } = rangeOf(url, today);
+
+  // everyone in the time range, searched and filtered here so it works across every day
+  if (url.searchParams.get("people")) {
+    const all = (await pool(days, 16, async (d) => peopleOf(d, await dayVisits(store, d, today)))).flat();
+    const words = (url.searchParams.get("q") || "").toLowerCase().trim().slice(0, 80).split(/\s+/).filter(Boolean);
+    const src = url.searchParams.get("src") || "", dev = url.searchParams.get("dev") || "", did = DID[url.searchParams.get("do") || ""];
+    const list = all.filter((p) => (!src || p.srcs.includes(src)) && (!dev || p.dev === dev) && (!did || did(p)) && words.every((w) => p.q.includes(w)));
+    list.sort(SORTS[url.searchParams.get("sort")] || ((a, b) => b.last - a.last));
+    const offset = Math.max(0, Math.min(1e6, parseInt(url.searchParams.get("offset"), 10) || 0));
+    const limit = Math.max(1, Math.min(300, parseInt(url.searchParams.get("limit"), 10) || 50));
+    const srcN = {}; all.forEach((p) => p.srcs.forEach((s) => inc(srcN, s)));
+    return json({ ok: true, from, to, today, generated: Date.now(), all: all.length, count: list.length, offset, people: list.slice(offset, offset + limit),
+      srcs: Object.keys(srcN).sort((a, b) => srcN[b] - srcN[a]) });
+  }
+
+  // the newest people come from the newest days only
   const results = await pool(days, 16, (d) => dayData(store, d, today, d >= shift(to, -2)));
   const total = merge(results.map((x) => x.agg));
   const series = days.map((d, i) => ({ d, v: results[i].agg.v, u: results[i].agg.u, sg: results[i].agg.sg, out: results[i].agg.outV }));
-  const recent = results.flatMap((x) => x.visits || []).sort((a, b) => b.s - a.s).slice(0, 250);
+  const newest = results.flatMap((x, i) => (x.visits ? peopleOf(days[i], x.visits) : [])).sort((a, b) => b.last - a.last).slice(0, 8);
+  const people = results.reduce((n, x, i) => n + (x.visits ? new Set(x.visits.map(pid)).size : x.agg.u || 0), 0);
 
   // who is on the site right now: a note in the last 3 minutes and not closed yet
   let live = [];
   const todayRes = results[days.indexOf(today)];
   if (todayRes && todayRes.live) {
     live = todayRes.live.filter((x) => { const le = x.ev[x.ev.length - 1]; return Date.now() - x.last < 180e3 && !(le && le[0] === "x"); })
-      .map((x) => ({ sec: x.secs[x.secs.length - 1] || "home", cc: x.m.cc, ct: x.m.ct, dev: x.m.dev, src: x.m.src }));
+      .map((x) => ({ k: `${today}.${x.m.vid || "v" + x.v}`, sec: x.secs[x.secs.length - 1] || "home", cc: x.m.cc, ct: x.m.ct, dev: x.m.dev, src: x.m.src }));
+    live = [...new Map(live.map((x) => [x.k, x])).values()];
   }
-  return json({ ok: true, tz: TZ, from, to, today, days: days.length, generated: Date.now(), total, series, hours: total.hours, recent, live });
+  return json({ ok: true, tz: TZ, from, to, today, days: days.length, generated: Date.now(), total, series, hours: total.hours, newest, people, live });
 };
 
 export const config = { path: "/api/hq" };
