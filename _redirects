@@ -1,9 +1,10 @@
-# Each page has its own address; they all load the site, which opens the right page
+# Each page has its own address; they all load the site, which opens the right page (/wavs: the shop's WAV catalog)
 /shop        /index.html   200
 /shows       /index.html   200
 /music       /index.html   200
 /videos      /index.html   200
 /contact     /index.html   200
+/wavs        /index.html   200
 
 # jev. HQ, the private dashboard (password protected)
 /hq          /hq.html      200

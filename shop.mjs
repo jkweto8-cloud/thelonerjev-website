@@ -38,8 +38,10 @@ export default async (req, context) => {
       const at = (p.options || []).findIndex((o) => /size/i.test(o.name));
       return {
         handle: p.handle,
+        image: (p.images && p.images[0] && p.images[0].src) || null, // the WAV catalog uses Shopify's copy of each cover
         variants: (p.variants || []).map((v) => ({
           id: v.id,
+          sku: v.sku || "", // music: LW1-ALL is a full project, LW1-02 its second song
           size: at >= 0 ? v[`option${at + 1}`] : v.title,
           price: Number(v.price),
           // a piece left out of the visitor's market can't be bought there either
