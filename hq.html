@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0d0a09">
+<title>HQ · jev.</title>
+<link rel="icon" href="favicon.png">
+<style>
+:root{color-scheme:dark;--bg:#0d0a09;--card:#1a1413;--card2:#211a18;--line:#2c2421;--text:#EDE6D8;--muted:#a69d92;--faint:#71685f;--accent:#e5484d;--accent-soft:rgba(229,72,77,.16);--brand:#A50E16;--chain:#BFC3C7;--good:#0aac23;
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+.hide{display:none!important}
+/* sign in */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.lg{width:min(360px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:32px 28px 28px}
+.lg img{height:44px;display:block;margin:0 0 18px}
+.lg h1{font-size:13px;letter-spacing:.32em;text-transform:uppercase;margin:0 0 22px;color:var(--muted);font-weight:700}
+.lg label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.lg input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 12px;outline:none}
+.lg input:focus{border-color:var(--accent)}
+.lg button{margin-top:14px;width:100%;background:var(--brand);border:0;border-radius:8px;padding:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px;cursor:pointer}
+.lg button:hover{background:#b8121b}
+.lg .err{min-height:20px;margin-top:12px;font-size:13px;color:#ff8a8d}
+.lg .note{margin-top:14px;font-size:12px;color:var(--faint)}
+/* the dashboard */
+#app{max-width:1280px;margin:0 auto;padding:18px clamp(14px,3vw,32px) 60px}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 0 18px}
+header.top img{height:34px}
+header.top .hq{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);font-weight:700;padding-top:6px}
+.live{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;cursor:default;position:relative}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.live.on i{background:var(--good);box-shadow:0 0 0 4px rgba(10,172,35,.18)}
+.live .pop{position:absolute;top:calc(100% + 6px);left:0;z-index:20;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:240px;display:none;font-size:12px}
+.live:hover .pop,.live:focus .pop{display:block}
+.pop div{padding:3px 0;color:var(--muted)}
+.spacer{flex:1}
+.updated{font-size:12px;color:var(--faint)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
+.filters button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;color:var(--muted)}
+.filters button:hover{color:var(--text)}
+.filters button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:600}
+.filters .sep{width:1px;height:22px;background:var(--line);margin:0 6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px}
+.kpi .l{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-size:26px;font-weight:650;letter-spacing:-.01em;margin-top:4px}
+.kpi .s{font-size:12px;color:var(--faint);margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;min-width:0}
+.card.wide{grid-column:1/-1}
+.card h2{font-size:15px;margin:0 0 2px;font-weight:650}
+.card .sub{font-size:12px;color:var(--faint);margin:0 0 14px}
+.empty{color:var(--faint);font-size:13px;padding:14px 0}
+/* ranked bars: name, number, a thin bar */
+.rk{display:grid;gap:9px}
+.rk .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+.rk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .nm small{color:var(--faint);margin-left:6px}
+.rk .val{font-variant-numeric:tabular-nums;color:var(--muted)}
+.rk .bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.rk .bar b{display:block;height:100%;background:var(--accent);border-radius:3px}
+.more{margin-top:10px;background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;padding:0;text-decoration:underline}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-weight:500;color:var(--faint);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+tr:last-child td{border-bottom:0}
+.meter{display:inline-block;width:64px;height:6px;border-radius:3px;background:var(--line);vertical-align:middle;margin-left:8px;overflow:hidden}
+.meter b{display:block;height:100%;background:var(--accent)}
+/* column chart */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--faint);font-size:11px}
+.chart .bar{fill:var(--accent)}
+.chart .hit{fill:transparent;cursor:default;outline:none}
+.chart .hit:hover+.bar,.chart .hit:focus+.bar{fill:#f07a7e}
+.tip{position:absolute;pointer-events:none;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;white-space:nowrap;z-index:5;transform:translate(-50%,calc(-100% - 10px));display:none}
+.tip strong{display:block;font-size:15px}
+.tip span{color:var(--muted)}
+details.nums{margin-top:10px;font-size:12px;color:var(--muted)}
+details.nums summary{cursor:pointer}
+details.nums table{margin-top:8px}
+/* journeys */
+.path{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.chip{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:12px}
+.chip.out{border-color:rgba(229,72,77,.5);color:#ffb3b5}
+.chip.sg{border-color:rgba(10,172,35,.6);color:#8be89a}
+.arrow{color:var(--faint);font-size:11px}
+.jr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.jr:last-child{border-bottom:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:4px 11px;font-size:12px;cursor:pointer;color:var(--muted)}
+.tabs button[aria-pressed=true]{color:var(--text);border-color:var(--text)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.cols3 h3,.card h3{font-size:12px;color:var(--muted);font-weight:500;margin:0 0 10px}
+/* heatmap */
+.hm-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.hm-ctl select{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.hm-wrap{position:relative;margin:0 auto;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#000}
+.hm-wrap iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:auto}
+.hm-wrap canvas{position:absolute;left:0;top:0;pointer-events:none}
+.hm-note{font-size:12px;color:var(--faint);margin-top:8px}
+/* recent visits */
+.visits{display:grid;gap:0}
+.vr{border-bottom:1px solid var(--line)}
+.vr>button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:110px minmax(0,1.1fr) minmax(0,.9fr) 64px minmax(0,2fr);gap:12px;align-items:center;padding:10px 4px;cursor:pointer}
+.vr>button:hover{background:rgba(255,255,255,.02)}
+.vr>button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.vr .when{color:var(--muted);font-size:12px}
+.vr .who,.vr .src{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vr .src small,.vr .who small{color:var(--faint)}
+.vr .dur{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.tl{padding:4px 4px 14px 114px;display:grid;gap:4px;font-size:13px}
+.tl div{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px}
+.tl .t{color:var(--faint);font-variant-numeric:tabular-nums}
+.vfilter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.vfilter select{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px}
+footer{margin-top:22px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--faint)}
+footer label{display:inline-flex;gap:8px;align-items:center;cursor:pointer;color:var(--muted)}
+footer button{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--muted)}
+.loading{opacity:.55;transition:opacity .2s}
+@media (max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .cols3{grid-template-columns:1fr}
+  .vr>button{grid-template-columns:1fr auto;grid-template-areas:"who dur" "src when" "path path";gap:4px 10px}
+  .vr .when{grid-area:when;text-align:right}.vr .who{grid-area:who}.vr .src{grid-area:src}.vr .dur{grid-area:dur}.vr .path{grid-area:path}
+  .tl{padding-left:8px}
+}
+</style>
+</head>
+<body>
+
+<section id="login" class="hide" aria-label="Sign in">
+  <form class="lg" id="lgf" autocomplete="on">
+    <img src="logo.png" alt="jev.">
+    <h1>HQ</h1>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button type="submit">Enter</button>
+    <div class="err" id="lgerr" role="alert"></div>
+    <div class="note">Private. Only for jev.</div>
+  </form>
+</section>
+
+<main id="app" class="hide">
+  <header class="top">
+    <img src="logo.png" alt="jev."><span class="hq">HQ</span>
+    <span class="live" id="live" tabindex="0"><i></i><span id="liveN">0 on the site now</span><span class="pop" id="livePop"></span></span>
+    <span class="spacer"></span>
+    <span class="updated" id="updated"></span>
+  </header>
+
+  <nav class="filters" aria-label="Time range" id="ranges">
+    <button data-r="1">Today</button><button data-r="yesterday">Yesterday</button><button data-r="7">7 days</button><button data-r="30">30 days</button><button data-r="90">90 days</button><button data-r="365">1 year</button>
+    <span class="sep"></span><button id="refresh" title="Refresh">Refresh</button>
+  </nav>
+
+  <div id="body">
+    <section class="kpis" id="kpis" aria-label="Headline numbers"></section>
+
+    <div class="grid">
+      <section class="card wide"><h2 id="tsTitle">Visits</h2><p class="sub" id="tsSub"></p><div class="chart" id="ts"></div><details class="nums"><summary>See the numbers</summary><div id="tsTable"></div></details></section>
+
+      <section class="card"><h2>Where they come from</h2><p class="sub">The link or app that brought each visit (a link's utm_source wins, then the app it was opened in, then the site it came from)</p><div id="src"></div>
+        <h3 style="margin-top:18px">What each source did</h3><div id="srcAct"></div><div id="campWrap"><h3 style="margin-top:18px">Campaign links (utm_campaign)</h3><div id="camp"></div></div></section>
+
+      <section class="card"><h2>Where they are</h2><p class="sub">From the visitor's connection, city level at most</p><div id="cc"></div><h3 style="margin-top:18px">Cities</h3><div id="city"></div></section>
+
+      <section class="card wide"><h2>What they look at</h2><p class="sub">Each page of the site. Time counts only while the tab is open on screen</p><div id="pages"></div></section>
+
+      <section class="card"><h2>How they move</h2><p class="sub">The most common paths through the site, start to finish. ↗ means they clicked out to that kind of link</p><div id="paths"></div></section>
+
+      <section class="card"><h2>Where they go next</h2><p class="sub">From one page to the next</p><div id="trans"></div></section>
+
+      <section class="card"><h2>What they click</h2><p class="sub">Every button, link and product, with the page it was on</p><div id="clicks"></div></section>
+
+      <section class="card"><h2>Where they leave to</h2><p class="sub">Clicks that leave the site: the store, tickets, streaming, socials, contact</p><div class="tabs" id="outTabs"></div><div id="out"></div></section>
+
+      <section class="card"><h2>Merch interest</h2><p class="sub">Stopped on = hovered a product on a computer or swiped to it on a phone</p><div id="items"></div></section>
+
+      <section class="card"><h2>Sign-ups</h2><p class="sub">The email/phone screen new visitors see on phones</p><div id="signups"></div></section>
+
+      <section class="card wide"><h2>Devices</h2><p class="sub">In-app means the site was opened inside that app's own browser (like from a bio link)</p><div class="cols3"><div><h3>Device</h3><div id="dev"></div></div><div><h3>Browser or app</h3><div id="br"></div></div><div><h3>System</h3><div id="os"></div></div></div></section>
+
+      <section class="card wide"><h2>When they visit</h2><p class="sub" id="hoursSub">Visits by hour of the day</p><div class="chart" id="hours"></div></section>
+
+      <section class="card wide"><h2>Click map</h2><p class="sub">Where people click on each page, over a live copy of the page. Brighter means more clicks. Scroll the page to see clicks further down</p>
+        <div class="hm-ctl"><select id="hmPage" aria-label="Page"></select><div class="tabs" id="hmDev" style="margin:0"><button data-d="D" aria-pressed="true">Computer</button><button data-d="M" aria-pressed="false">Phone</button></div><span class="updated" id="hmCount"></span></div>
+        <div class="hm-wrap" id="hmWrap"><iframe id="hmFrame" title="Live copy of the page" loading="lazy"></iframe><canvas id="hmCanvas"></canvas></div>
+        <div class="hm-note">The copy is your real site, so it may look slightly different from what each visitor saw on their screen size.</div></section>
+
+      <section class="card wide"><h2>Recent visits</h2><p class="sub">Every visit, newest first. Click one to see exactly what that person did, step by step</p>
+        <div class="vfilter"><select id="vfSrc" aria-label="Filter by source"><option value="">All sources</option></select><select id="vfDo" aria-label="Filter by action"><option value="">Everything</option><option value="sg">Signed up</option><option value="Store">Clicked to the store</option><option value="Tickets">Clicked tickets</option><option value="Streaming">Clicked to stream</option><option value="bounce">Left without doing anything</option></select></div>
+        <div class="visits" id="visits"></div><button class="more hide" id="vMore">Show more visits</button></section>
+    </div>
+  </div>
+
+  <footer>
+    <label><input type="checkbox" id="me"> Don't count my own visits on this device</label>
+    <button id="signout">Sign out</button>
+    <span>Anonymous: no cookies, IP addresses are never stored, and nothing typed into forms is recorded.</span>
+  </footer>
+</main>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const TOK='jev_hq_token';
+let token=null,range='7',data=null,timer=0,outTab='Store',hmDev='D',vShown=50;
+try{token=localStorage.getItem(TOK);}catch(e){}
+const PAGE={home:'Home',welcome:'Welcome screen',shop:'Shop',shows:'Shows',music:'Music',videos:'Videos',contact:'Contact'};
+const pageName=s=>PAGE[s]||s;
+
+// build elements with plain text only: visitor data is never treated as code
+function h(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const[k,v]of Object.entries(attrs)){if(v===null||v===undefined||v===false)continue;if(k==='class')e.className=v;else if(k==='style')e.style.cssText=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v);}
+  for(const c of kids.flat(Infinity)){if(c===null||c===undefined||c===false)continue;e.append(c instanceof Node?c:document.createTextNode(String(c)));}return e;}
+const fill=(sel,...kids)=>{const el=typeof sel==='string'?$(sel):sel;el.replaceChildren(...kids.flat(Infinity).filter(Boolean));return el;};
+const num=n=>n>=1e4?(n/1e3).toFixed(n>=1e5?0:1).replace(/\.0$/,'')+'K':Math.round(n).toLocaleString('en-US');
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'0%';
+const dur=ms=>{const s=Math.round(ms/1000);if(s<60)return s+'s';const m=Math.floor(s/60);if(m<60)return m+'m '+String(s%60).padStart(2,'0')+'s';return Math.floor(m/60)+'h '+(m%60)+'m';};
+const clock=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const flag=cc=>/^[A-Z]{2}$/.test(cc||'')?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0))):'🏳';
+const sortE=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);
+
+// ---------- sign in ----------
+async function api(q){const r=await fetch('/api/hq'+q,{headers:{authorization:'Bearer '+token},cache:'no-store'});const j=await r.json().catch(()=>({}));if(r.status===401){signOut('Your sign-in ran out. Enter the password again.');throw new Error('auth');}if(!r.ok)throw Object.assign(new Error(j.error||'Error'),{j});return j;}
+function showLogin(msg){$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lgerr').textContent=msg||'';setTimeout(()=>$('#pw').focus(),50);}
+function signOut(msg){token=null;try{localStorage.removeItem(TOK);}catch(e){}clearInterval(timer);showLogin(msg);}
+$('#lgf').addEventListener('submit',async e=>{e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;$('#lgerr').textContent='';
+  try{const r=await fetch('/api/hq',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('#pw').value})});const j=await r.json().catch(()=>({}));
+    if(j.ok&&j.token){token=j.token;try{localStorage.setItem(TOK,token);localStorage.setItem('jev_hq_me','1');}catch(x){}$('#pw').value='';start();}
+    else $('#lgerr').textContent=j.setup?'HQ isn’t switched on yet: add HQ_PASSWORD in Netlify (Site configuration → Environment variables), then redeploy.':(j.error||'That didn’t work.');}
+  catch(x){$('#lgerr').textContent='Can’t reach the site right now.';}btn.disabled=false;});
+$('#signout').addEventListener('click',()=>signOut(''));
+const me=$('#me');try{me.checked=localStorage.getItem('jev_hq_me')==='1';}catch(e){}
+me.addEventListener('change',()=>{try{me.checked?localStorage.setItem('jev_hq_me','1'):localStorage.removeItem('jev_hq_me');}catch(e){}});
+
+// ---------- time range ----------
+document.querySelectorAll('#ranges [data-r]').forEach(b=>b.addEventListener('click',()=>{range=b.dataset.r;try{localStorage.setItem('jev_hq_range',range);}catch(e){}vShown=50;load();}));
+$('#refresh').addEventListener('click',()=>load());
+try{range=localStorage.getItem('jev_hq_range')||'7';}catch(e){}
+
+async function start(){$('#login').classList.add('hide');$('#app').classList.remove('hide');await load();clearInterval(timer);
+  timer=setInterval(()=>{if(document.visibilityState==='visible'&&data&&data.to===data.today)load(true);},60000);}
+async function load(quiet){document.querySelectorAll('#ranges [data-r]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===range)));
+  if(!quiet)$('#body').classList.add('loading');
+  try{data=await api('?range='+encodeURIComponent(range));render();}
+  catch(e){if(e.message!=='auth')$('#updated').textContent=(e.j&&e.j.setup)?'HQ_PASSWORD is not set in Netlify.':'Couldn’t load: '+e.message;}
+  $('#body').classList.remove('loading');}
+
+// ---------- pieces ----------
+function ranked(el,rows,{n=8,fmt=num,total=null}={}){const box=typeof el==='string'?$(el):el;if(!rows.length){fill(box,h('div',{class:'empty'},'Nothing yet for this period.'));return;}
+  const max=Math.max(...rows.map(r=>r.v)),list=h('div',{class:'rk'});let shown=0;
+  const draw=k=>{for(;shown<Math.min(k,rows.length);shown++){const r=rows[shown];list.append(h('div',{class:'row',title:r.title||null},h('span',{class:'nm'},r.icon?r.icon+' ':'',r.name,r.small?h('small',null,r.small):null),h('span',{class:'val'},fmt(r.v),total?h('small',{style:'color:var(--faint);margin-left:6px'},pct(r.v,total)):null),h('div',{class:'bar'},h('b',{style:`width:${Math.max(2,r.v/max*100)}%`}))));}};
+  draw(n);const parts=[list];if(rows.length>n){const b=h('button',{class:'more'},`Show all ${rows.length}`);b.addEventListener('click',()=>{draw(rows.length);b.remove();});parts.push(b);}fill(box,parts);}
+function columns(el,pts,{yLabel='Visits'}={}){const box=$(el);if(!pts.length||pts.every(p=>!p.v)){fill(box,h('div',{class:'empty'},'No visits in this period yet.'));return;}
+  const W=Math.max(320,box.clientWidth||900),H=220,L=34,B=24,T=10,R=6,pw=W-L-R,ph=H-T-B,max=Math.max(...pts.map(p=>p.v));
+  const step=(()=>{const raw=max/4,mag=10**Math.floor(Math.log10(raw||1)),f=raw/mag;return (f<=1?1:f<=2?2:f<=5?5:10)*mag;})(),top=Math.max(step,Math.ceil(max/step)*step);
+  const ns='http://www.w3.org/2000/svg',S=(t,a)=>{const e=document.createElementNS(ns,t);for(const[k,v]of Object.entries(a))e.setAttribute(k,v);return e;};
+  const svg=S('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`${yLabel} chart`});
+  for(let y=0;y<=top;y+=step){const yy=T+ph-(y/top)*ph;svg.append(S('line',{class:'gl',x1:L,x2:W-R,y1:yy,y2:yy}));const t=S('text',{class:'ax',x:L-6,y:yy+4,'text-anchor':'end'});t.textContent=num(y);svg.append(t);}
+  const band=pw/pts.length,bw=Math.min(24,Math.max(2,band*.62)-2),every=Math.ceil(pts.length/Math.max(1,Math.floor(pw/56)));
+  const tip=h('div',{class:'tip'});
+  pts.forEach((p,i)=>{const x=L+i*band+(band-bw)/2,hgt=p.v?Math.max(2,(p.v/top)*ph):0,y=T+ph-hgt,r=Math.min(4,bw/2,hgt);
+    const hit=S('rect',{class:'hit',x:L+i*band,y:T,width:band,height:ph,tabindex:0,'aria-label':`${p.label}: ${p.v} ${yLabel.toLowerCase()}`});
+    const bar=S('path',{class:'bar',d:hgt?`M${x},${T+ph}V${y+r}Q${x},${y} ${x+r},${y}H${x+bw-r}Q${x+bw},${y} ${x+bw},${y+r}V${T+ph}Z`:''});
+    const show=()=>{tip.replaceChildren(h('strong',null,num(p.v)+' '+yLabel.toLowerCase()),h('span',null,p.label),...(p.extra||[]).map(t=>h('div',{style:'color:var(--muted)'},t)));tip.style.display='block';
+      const bx=box.getBoundingClientRect(),sc=bx.width/W;tip.style.left=((x+bw/2)*sc)+'px';tip.style.top=(y*sc)+'px';};
+    hit.addEventListener('pointerenter',show);hit.addEventListener('focus',show);hit.addEventListener('pointerleave',()=>tip.style.display='none');hit.addEventListener('blur',()=>tip.style.display='none');
+    svg.append(hit,bar);
+    if(i%every===0){const t=S('text',{class:'ax',x:L+i*band+band/2,y:H-6,'text-anchor':'middle'});t.textContent=p.short||p.label;svg.append(t);}});
+  fill(box,svg,tip);}
+const dayLabel=(d,short)=>{const dt=new Date(d+'T12:00:00Z');return dt.toLocaleDateString('en-US',short?{month:'short',day:'numeric',timeZone:'UTC'}:{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});};
+const hourLabel=i=>(i%12||12)+(i<12?' am':' pm');
+
+// ---------- render everything ----------
+function render(){const d=data,t=d.total;
+  $('#updated').textContent='Updated '+new Date(d.generated).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  // who's on now
+  const live=d.live||[];$('#live').classList.toggle('on',live.length>0);$('#liveN').textContent=live.length===1?'1 on the site now':live.length+' on the site now';
+  fill('#livePop',live.length?live.map(x=>h('div',null,flag(x.cc)+' ',x.ct||x.cc||'Somewhere',' · ',pageName(x.sec),' · ',x.dev,' · ',x.src)):[h('div',null,'Nobody right now (counts anyone active in the last 3 minutes).')]);
+  // headline numbers
+  const out=t.outN||{},avg=t.durN?t.dur/t.durN:0;
+  const k=(l,v,s)=>h('div',{class:'kpi'},h('div',{class:'l'},l),h('div',{class:'v'},v),s?h('div',{class:'s'},s):null);
+  fill('#kpis',k('Visits',num(t.v)),k('Visitors',num(t.u),d.days>1?'each person counted once a day':'different people'),k('Average visit',dur(avg)),k('Pages per visit',t.v?(t.pages/t.v).toFixed(1):'0'),
+    k('Left right away',pct(t.bounce,t.v),'one page, no clicks, under 10s'),k('Signed up',num(t.sg),t.wl&&t.wl[0]?pct(t.wl[1],t.wl[0])+' of those who saw the screen':null),
+    k('Store clicks',num(out.Store||0),'to your Shopify'),k('Ticket clicks',num(out.Tickets||0),'to ticket sites'),k('Stream clicks',num(out.Streaming||0),'to Spotify, Apple…'));
+  // visits over time
+  if(d.days===1){const cur=d.to===d.today?new Date().getHours():23;const pts=d.hours.map((v,i)=>({v,label:hourLabel(i),short:i%3===0?hourLabel(i):''})).slice(0,d.to===d.today?Math.max(cur+1,1):24);
+    $('#tsTitle').textContent='Visits by hour';$('#tsSub').textContent=dayLabel(d.from)+' · '+d.tz.replace('_',' ')+' time';columns('#ts',pts);
+    fill('#tsTable',h('table',null,h('tr',null,h('th',null,'Hour'),h('th',null,'Visits')),pts.map(p=>h('tr',null,h('td',null,p.label),h('td',null,num(p.v))))));}
+  else{const pts=d.series.map(s=>({v:s.v,label:dayLabel(s.d),short:dayLabel(s.d,true),extra:[num(s.u)+' visitors',num(s.sg)+' signed up',num(s.out)+' clicked out']}));
+    $('#tsTitle').textContent='Visits by day';$('#tsSub').textContent=dayLabel(d.from)+' to '+dayLabel(d.to);columns('#ts',pts);
+    fill('#tsTable',h('table',null,h('tr',null,h('th',null,'Day'),h('th',null,'Visits'),h('th',null,'Visitors'),h('th',null,'Signed up'),h('th',null,'Clicked out')),d.series.slice().reverse().map(s=>h('tr',null,h('td',null,dayLabel(s.d)),h('td',null,num(s.v)),h('td',null,num(s.u)),h('td',null,num(s.sg)),h('td',null,num(s.out))))));}
+  // sources
+  ranked('#src',sortE(t.src).map(([n,v])=>({name:n,v})),{total:t.v});
+  const sa=Object.entries(t.srcAct||{}).sort((a,b)=>b[1][0]-a[1][0]).slice(0,10);
+  fill('#srcAct',sa.length?h('table',null,h('tr',null,h('th',null,'Source'),h('th',null,'Visits'),h('th',null,'Signed up'),h('th',null,'Store'),h('th',null,'Tickets'),h('th',null,'Stream')),sa.map(([n,r])=>h('tr',null,h('td',null,n),h('td',null,num(r[0])),h('td',null,num(r[1])),h('td',null,num(r[2])),h('td',null,num(r[3])),h('td',null,num(r[4]))))):h('div',{class:'empty'},'Nothing yet.'));
+  const camps=sortE(t.camp);$('#campWrap').classList.toggle('hide',!camps.length);ranked('#camp',camps.map(([n,v])=>({name:n,v})));
+  // places
+  ranked('#cc',sortE(t.cc).map(([c,v])=>({icon:flag(c),name:(t.cn&&t.cn[c])||c,v})),{total:t.v});
+  ranked('#city',sortE(t.city).map(([c,v])=>{const[ct,cc]=c.split('|');return {icon:flag(cc),name:ct,small:cc,v};}),{n:10});
+  // pages
+  const secs=Object.entries(t.sec||{}).sort((a,b)=>b[1][1]-a[1][1]);
+  fill('#pages',secs.length?h('table',null,h('tr',null,h('th',null,'Page'),h('th',null,'Visits that saw it'),h('th',null,'Times opened'),h('th',null,'Average time'),h('th',null,'Scrolled'),h('th',null,'Left the site from here')),
+    secs.map(([s,r])=>h('tr',null,h('td',null,pageName(s)),h('td',null,num(r[1]),h('span',{class:'meter'},h('b',{style:`width:${t.v?r[1]/t.v*100:0}%`}))),h('td',null,num(r[0])),h('td',null,r[3]?dur(r[2]/r[3]):'–'),h('td',null,r[5]?Math.round(r[4]/r[5])+'%':'–'),h('td',null,pct(r[6],r[1]))))):h('div',{class:'empty'},'Nothing yet.'));
+  // journeys
+  const P=sortE(t.paths).slice(0,12);
+  fill('#paths',P.length?P.map(([p,v])=>{const steps=p.split('>');return h('div',{class:'jr'},h('div',{class:'path'},steps.map((s,i)=>[i?h('span',{class:'arrow'},'→'):null,s.startsWith('↗')?h('span',{class:'chip out'},s):h('span',{class:'chip'},pageName(s))])),h('span',{class:'val',style:'color:var(--muted)'},num(v)+' · '+pct(v,t.v)));}):[h('div',{class:'empty'},'Nothing yet.')]);
+  ranked('#trans',sortE(t.tr).filter(([k])=>!k.includes('welcome>')).map(([k,v])=>{const[a,b]=k.split('>');return {name:pageName(a)+'  →  '+pageName(b),v};}),{n:10});
+  // clicks
+  ranked('#clicks',sortE(t.clk).map(([k,v])=>{const[sec,label,kind,href]=k.split('|');return {name:label||href||'(no label)',small:pageName(sec)+(kind==='dead'?' · not a button':'')+(href&&!href.startsWith('/')?' · '+href.split('/')[0]:''),v,title:href||null};}),{n:12});
+  const cats=['Store','Tickets','Streaming','Socials','Contact','Other links'].filter(c=>t.out&&t.out[c]);if(!cats.includes(outTab))outTab=cats[0]||'Store';
+  fill('#outTabs',cats.map(c=>{const b=h('button',{'aria-pressed':String(c===outTab)},c+' · '+num(out[c]||0));b.addEventListener('click',()=>{outTab=c;render();});return b;}));
+  ranked('#out',sortE((t.out||{})[outTab]).map(([n,v])=>({name:n,v})),{n:10});
+  // merch
+  const it=Object.entries(t.items||{}).sort((a,b)=>(b[1][1]-a[1][1])||(b[1][0]-a[1][0]));
+  fill('#items',it.length?h('table',null,h('tr',null,h('th',null,'Product'),h('th',null,'Stopped on'),h('th',null,'Clicked to store'),h('th',null,'Click rate')),
+    it.map(([n,r])=>h('tr',null,h('td',null,n),h('td',null,num(r[0])),h('td',null,num(r[1])),h('td',null,r[0]?pct(Math.min(r[1],r[0]),r[0]):'–',r[0]?h('span',{class:'meter'},h('b',{style:`width:${Math.min(100,r[1]/r[0]*100)}%`})):null)))):h('div',{class:'empty'},'No one has looked at the shop in this period yet.'));
+  // sign-ups
+  const bySg=Object.entries(t.srcAct||{}).filter(([,r])=>r[1]).sort((a,b)=>b[1][1]-a[1][1]);
+  fill('#signups',h('div',{class:'kpis',style:'grid-template-columns:repeat(3,1fr);margin-bottom:10px'},k('Saw the screen',num(t.wl?t.wl[0]:0)),k('Signed up',num(t.sg)),k('Tried, didn’t go through',num(t.sgF||0))),
+    h('h3',null,'Sign-ups by source'),h('div',{id:'sgSrc'}));
+  ranked('#sgSrc',bySg.map(([n,r])=>({name:n,v:r[1]})));
+  // devices
+  ranked('#dev',sortE(t.dev).map(([n,v])=>({name:n,v})),{total:t.v});ranked('#br',sortE(t.br).map(([n,v])=>({name:n,v})),{total:t.v});ranked('#os',sortE(t.os).map(([n,v])=>({name:n,v})),{total:t.v});
+  // hours
+  $('#hoursSub').textContent='Visits by hour of the day, '+d.tz.replace('_',' ')+' time'+(d.days>1?', all days added together':'');
+  columns('#hours',t.hours.map((v,i)=>({v,label:hourLabel(i),short:i%3===0?hourLabel(i):''})));
+  // click map + visits
+  heatSetup();visits();}
+
+// ---------- click map ----------
+const HM_PAGES=['home','shop','shows','music','videos','contact'];
+function heatSetup(){const sel=$('#hmPage'),t=data.total;const cur=sel.value||'shop';
+  fill(sel,HM_PAGES.map(p=>{const n=((t.heat||{})[p+'|D']||[]).length+((t.heat||{})[p+'|M']||[]).length;return h('option',{value:p,selected:p===cur},pageName(p)+' · '+n+' clicks');}));heatLoad();}
+let hmTimer=0,hmKey='';
+function heatLoad(){const page=$('#hmPage').value,dev=hmDev,wrap=$('#hmWrap'),fr=$('#hmFrame'),cv=$('#hmCanvas');
+  const vw=dev==='D'?1440:390,vh=dev==='D'?900:844,maxW=Math.min(wrap.parentElement.clientWidth-2,dev==='D'?1240:380),sc=maxW/vw;
+  wrap.style.width=maxW+'px';wrap.style.height=Math.round(vh*sc)+'px';fr.style.width=vw+'px';fr.style.height=vh+'px';fr.style.transform=`scale(${sc})`;
+  cv.width=Math.round(maxW*devicePixelRatio);cv.height=Math.round(vh*sc*devicePixelRatio);cv.style.width=maxW+'px';cv.style.height=Math.round(vh*sc)+'px';
+  const pts=((data.total.heat||{})[page+'|'+dev])||[];$('#hmCount').textContent=pts.length+' clicks on '+(dev==='D'?'computers':'phones');
+  const key=page+'|'+dev+'|'+vw;if(key!==hmKey){hmKey=key;fr.onload=()=>{try{const w=fr.contentWindow;w.addEventListener('scroll',draw,{capture:true,passive:true});}catch(e){}setTimeout(draw,600);setTimeout(draw,3500);};
+    try{localStorage.setItem('jev_welcome',String(Date.now()+365*864e5));}catch(e){} // no sign-up screen inside the preview
+    fr.src=(page==='home'?'/':'/'+page)+'?hq_preview=1';}
+  function draw(){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,k=W/vw;let top=0;
+    try{const w=fr.contentWindow,doc=w.document,on=doc.querySelector('.music.on');top=(w.__docScroll||!on)?w.scrollY:on.scrollTop;}catch(e){}
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);
+    // density on a coarse grid so piles of clicks glow brighter
+    ctx.globalCompositeOperation='lighter';const r=(dev==='D'?26:20)*k;
+    for(const[fx,fy]of pts){const x=fx*vw*k,y=(fy*vh-top)*k;if(y<-r||y>H+r)continue;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(237,230,216,.58)');g.addColorStop(1,'rgba(237,230,216,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);}
+    ctx.globalCompositeOperation='source-over';}
+  clearTimeout(hmTimer);hmTimer=setTimeout(draw,50);heatLoad.draw=draw;}
+$('#hmPage').addEventListener('change',heatLoad);
+document.querySelectorAll('#hmDev button').forEach(b=>b.addEventListener('click',()=>{hmDev=b.dataset.d;document.querySelectorAll('#hmDev button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));heatLoad();}));
+addEventListener('resize',()=>{clearTimeout(hmTimer);hmTimer=setTimeout(()=>{if(data){hmKey='';heatLoad();render();}},300);});
+
+// ---------- recent visits ----------
+$('#vfSrc').addEventListener('change',()=>{vShown=50;visits();});$('#vfDo').addEventListener('change',()=>{vShown=50;visits();});
+$('#vMore').addEventListener('click',()=>{vShown+=50;visits();});
+function when(ms){const d=new Date(ms),now=new Date(),t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  if(d.toDateString()===now.toDateString())return 'Today '+t;const y=new Date(now);y.setDate(now.getDate()-1);if(d.toDateString()===y.toDateString())return 'Yesterday '+t;return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+t;}
+function visits(){const all=data.recent||[],sel=$('#vfSrc'),cur=sel.value;
+  const srcs=[...new Set(all.map(v=>v.src))].sort();fill(sel,h('option',{value:''},'All sources'),srcs.map(s=>h('option',{value:s,selected:s===cur},s)));
+  const f=$('#vfDo').value,list=all.filter(v=>(!sel.value||v.src===sel.value)&&(!f||(f==='sg'?v.sg:f==='bounce'?(v.path.filter(p=>p!=='welcome').length<=1&&!v.ev.some(e=>e[1]==='c')&&v.d<10000):v.out.includes(f))));
+  if(!list.length){fill('#visits',h('div',{class:'empty'},'No visits match.'));$('#vMore').classList.add('hide');return;}
+  fill('#visits',list.slice(0,vShown).map(v=>{const real=v.path.filter(p=>p!=='welcome');
+    const row=h('div',{class:'vr'});const btn=h('button',{'aria-expanded':'false'},
+      h('span',{class:'when'},when(v.s)),
+      h('span',{class:'who'},flag(v.cc)+' ',v.ct||v.cn||'Unknown place',h('small',null,' · '+v.dev+' · '+v.br)),
+      h('span',{class:'src'},v.src,v.camp?h('small',null,' · '+v.camp):null),
+      h('span',{class:'dur'},dur(v.d)),
+      h('span',{class:'path'},(real.length?real:['home']).map((s,i)=>[i?h('span',{class:'arrow'},'→'):null,h('span',{class:'chip'},pageName(s))]),v.out.map(o=>h('span',{class:'chip out'},'↗ '+o)),v.sg?h('span',{class:'chip sg'},'signed up'):null));
+    btn.addEventListener('click',()=>{const open=btn.getAttribute('aria-expanded')==='true';btn.setAttribute('aria-expanded',String(!open));if(open){row.querySelector('.tl')?.remove();return;}row.append(timeline(v));});
+    row.append(btn);return row;}));
+  $('#vMore').classList.toggle('hide',list.length<=vShown);}
+function timeline(v){const lines=[];let lastSec='';
+  for(const e of v.ev){const t=clock(e[0]);
+    if(e[1]==='s'){lines.push([t,'Opened '+pageName(e[2])]);lastSec=e[2];}
+    else if(e[1]==='c'){const where=e[5]&&!e[5].startsWith('/')?' → '+(e[4]||'link')+' ('+e[5].split('/')[0]+')':'';lines.push([t,'Clicked “'+(e[3]||'something')+'” on '+pageName(e[2])+where]);}
+    else if(e[1]==='i')lines.push([t,'Stopped on '+e[2]]);
+    else if(e[1]==='g')lines.push([t,e[2]?'Signed up with '+(e[3]||'their details'):'Tried to sign up (didn’t go through)']);
+    else if(e[1]==='x')lines.push([t,'Left or switched away']);
+    else if(e[1]==='b')lines.push([t,'Came back to the tab']);}
+  const head=[v.src&&v.src!=='Direct'?'Came from '+v.src+(v.ref?' ('+v.ref+')':''):'Came directly (typed the address, a saved link or an app that hides where it came from)'];
+  if(v.ct||v.cn)head.push('In '+[v.ct,v.rg,v.cn].filter(Boolean).join(', '));head.push(v.dev+' · '+v.br+' · '+v.os);
+  return h('div',{class:'tl'},head.map(x=>h('div',null,h('span',{class:'t'},''),h('span',{style:'color:var(--muted)'},x))),lines.map(([t,x])=>h('div',null,h('span',{class:'t'},t),h('span',null,x))));}
+
+// ---------- go ----------
+if(token)api('?ping=1').then(()=>start()).catch(e=>{if(e.message!=='auth')showLogin(e.j&&e.j.setup?'HQ isn’t switched on yet: add HQ_PASSWORD in Netlify, then redeploy.':'');});else showLogin('');
+})();
+</script>
+</body>
+</html>

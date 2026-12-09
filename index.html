@@ -2168,6 +2168,67 @@ function tick(){const n=new Date();
 tick();setInterval(tick,1000*15);
 })();
 </script>
+<script>
+(()=>{ // ---- jev. HQ visit tracker: anonymous (no cookies, no IP, nothing typed in forms), read at thelonerjev.com/hq ----
+const N=navigator,D=document,H=D.documentElement;
+try{if(window.top!==window||N.webdriver||N.globalPrivacyControl===true||N.doNotTrack==='1'||localStorage.getItem('jev_hq_me')==='1'||/bot|crawl|spider|slurp|preview|headless|lighthouse|pingdom/i.test(N.userAgent))return;}catch(e){return;}
+const r=new Uint8Array(9);crypto.getRandomValues(r);const V=[...r].map(b=>(b%36).toString(36)).join('')+Date.now().toString(36).slice(-3);
+const T0=performance.now(),ms=()=>Math.round(performance.now()-T0),q=[];let n=0,sent0=false,act=0,actAt=D.visibilityState==='visible'?performance.now():0;
+const P=['music','shop','shows','videos','contact'],pg=id=>D.getElementById(id);
+const section=()=>H.classList.contains('welcome-on')?'welcome':(P.find(id=>{const e=pg(id);return e&&e.classList.contains('on');})||'home');
+const scroller=()=>{const s=section(),e=pg(s);return window.__docScroll||!e?{top:scrollY,h:H.scrollHeight}:{top:e.scrollTop,h:e.scrollHeight};};
+const u=new URLSearchParams(location.search),utm={};['source','medium','campaign','content','term'].forEach(k=>{const v=u.get('utm_'+k);if(v)utm[k]=v.slice(0,80);});
+const meta={p:location.pathname.slice(0,80),r:(()=>{try{const x=new URL(D.referrer);return x.host===location.host?'':x.host+x.pathname.slice(0,60);}catch(e){return '';}})(),
+  u:utm,vw:innerWidth,vh:innerHeight,sw:screen.width,sh:screen.height,dp:devicePixelRatio||1,t:!!window.__docScroll,l:(N.language||'').slice(0,12),s:Date.now()};
+function send(final){if(!q.length&&sent0&&!final)return;const body={v:V,n:n++,vs:meta.s,e:q.splice(0)};if(!sent0){body.m=meta;sent0=true;}
+  const j=JSON.stringify(body);try{if(!(N.sendBeacon&&N.sendBeacon('/api/t',new Blob([j],{type:'text/plain'}))))fetch('/api/t',{method:'POST',body:j,keepalive:true});}catch(e){}}
+const add=ev=>{q.push(ev);if(q.length>=40)send();};
+// which page they are on, how long (only while the tab is showing) and how far down they scrolled
+let cur=null,curT=0,curAct=0,depth=0;
+const activeNow=()=>act+(actAt?performance.now()-actAt:0);
+function measure(){const s=scroller(),vh=innerHeight;depth=Math.max(depth,s.h>vh+4?Math.min(1,(s.top+vh)/s.h):1);}
+let ct=0;function check(){const s=section();if(s===cur)return;if(cur)add(['d',ms(),cur,Math.round(depth*100),Math.round(activeNow()-curAct)]);cur=s;curAct=activeNow();depth=0;measure();add(['s',ms(),s]);
+  if(sent0){clearTimeout(ct);ct=setTimeout(()=>send(),1500);}} // each new page is sent a moment later, so a visit isn't lost if the browser never says goodbye
+new MutationObserver(check).observe(H,{attributes:true,attributeFilter:['class']});
+const watch=()=>P.forEach(id=>{const e=pg(id);if(e&&!e.__hq){e.__hq=1;new MutationObserver(check).observe(e,{attributes:true,attributeFilter:['class']});}});
+let rq=0;addEventListener('scroll',()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;measure();});},{capture:true,passive:true});
+// every click: what it was, where on the page, and where it leads
+const clean=t=>(t||'').replace(/\s+/g,' ').trim().slice(0,70);
+function label(el){if(el.classList.contains('sx-card'))return clean((el.querySelector('.sx-name')||el).textContent);
+  if(el.tagName==='CANVAS'){const tp=D.getElementById('sh-tip'),b=tp&&tp.classList.contains('on')&&tp.querySelector('b');return b?clean(b.textContent):'the map';}
+  const a=el.getAttribute('aria-label')||el.dataset.label||el.getAttribute('title');if(a)return clean(a);
+  const tx=clean(el.innerText||el.textContent);if(tx)return tx;const im=el.querySelector('img[alt]');return im?clean(im.alt):el.tagName.toLowerCase();}
+function kind(el,href){if(el.closest('.sx-menu,.menu-item,#menu'))return 'menu';if(el.closest('.sx-card'))return 'product';if(el.closest('.sh-row,#sh-map'))return 'show';
+  if(el.closest('#welcome'))return 'welcome';if(href&&/^(mailto|tel):/i.test(href))return 'contact';if(href&&href.host&&href.host!==location.host)return 'out';return el.tagName==='A'?'link':'button';}
+// clicks on things that aren't buttons ("dead clicks") are kept too: they show what people expect to be clickable
+function dead(t){const im=t.closest('img[alt]');if(im&&im.alt)return clean(im.alt);const tx=t.children.length<3?clean(t.textContent):'';if(tx&&tx.length<=40)return tx;
+  return t.tagName==='VIDEO'?'(a video)':t.tagName==='CANVAS'?'(the background art)':'(empty space)';}
+D.addEventListener('click',e=>{if(!e.target||!e.target.closest||e.target.closest('input,textarea,select,label'))return;
+  const el=e.target.closest('a,button,[role=button],[role=tab],.menu-item,.sx-card,.sh-row,#sh-map canvas,summary,[data-label]');
+  if(!el){const s=scroller(),kb=e.detail===0;add(['c',ms(),section(),dead(e.target),'','dead',kb?null:+(e.clientX/innerWidth).toFixed(3),kb?null:+((e.clientY+s.top)/innerHeight).toFixed(3),innerWidth]);return;}
+  let href=null,h='';const a=el.closest('a[href]');if(a){try{href=new URL(a.getAttribute('href'),location.href);}catch(x){}}
+  if(href){if(/^(mailto|tel):/i.test(href.protocol))h=href.protocol+href.pathname.slice(0,80);else if(href.host!==location.host)h=href.host+href.pathname.slice(0,90);else if(href.pathname!==location.pathname||href.hash.length>2)h=href.pathname.slice(0,60);}
+  const k=kind(el,href&&href.protocol.startsWith('http')?href:(h.startsWith('mailto')||h.startsWith('tel')?href:null));
+  const s=scroller(),kb=e.detail===0;add(['c',ms(),section(),label(el),h,k,kb?null:+(e.clientX/innerWidth).toFixed(3),kb?null:+((e.clientY+s.top)/innerHeight).toFixed(3),innerWidth]);
+  if(k==='out'||k==='contact')send();},true);
+// products: which ones people stop on (hover on desktop, swipe to on phones) before they click
+const seen=new Set();let hov=0;
+D.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('.sx-card');if(!c||e.pointerType!=='mouse')return;clearTimeout(hov);hov=setTimeout(()=>{const nm=label(c);if(!seen.has(nm)){seen.add(nm);add(['i',ms(),nm]);}},700);},true);
+D.addEventListener('pointerout',e=>{if(e.target.closest&&e.target.closest('.sx-card'))clearTimeout(hov);},true);
+let swt=0;D.addEventListener('scroll',e=>{if(!e.target||e.target.id!=='sx-row')return;clearTimeout(swt);swt=setTimeout(()=>{const row=e.target,mid=row.getBoundingClientRect().left+row.clientWidth/2;let best=null,bd=1e9;
+  row.querySelectorAll('.sx-card').forEach(c=>{const b=c.getBoundingClientRect(),d=Math.abs(b.left+b.width/2-mid);if(d<bd){bd=d;best=c;}});if(best){const nm=label(best);if(!seen.has(nm)){seen.add(nm);add(['i',ms(),nm]);}}},650);},true);
+// sign-ups on the welcome screen: only whether it worked and email vs phone, never what was typed
+const F=window.fetch;window.fetch=function(i,o){const p=F.apply(this,arguments);try{const url=typeof i==='string'?i:(i&&i.url)||'';if(/\/api\/subscribe/.test(url)){let m='';try{m=JSON.parse(o&&o.body||'{}').email?'email':'phone';}catch(x){}
+  p.then(res=>{add(['g',ms(),res.ok?1:0,m]);send();},()=>add(['g',ms(),0,m]));}}catch(x){}return p;};
+// sending: a first note after a few seconds, then whenever the tab is hidden or closed, and every two minutes while open
+D.addEventListener('visibilitychange',()=>{if(D.visibilityState==='hidden'){if(actAt){act+=performance.now()-actAt;actAt=0;}if(cur)add(['d',ms(),cur,Math.round(depth*100),Math.round(activeNow()-curAct)]),curAct=activeNow();add(['x',ms(),Math.round(act)]);send(true);}
+  else{actAt=performance.now();add(['b',ms()]);}});
+addEventListener('pagehide',()=>{if(q.length)send(true);});
+setInterval(()=>{if(D.visibilityState==='visible'&&q.length)send();},120000);
+const go=()=>{watch();check();setTimeout(()=>{watch();check();if(D.visibilityState==='visible')send(true);},5000);};
+D.readyState==='loading'?D.addEventListener('DOMContentLoaded',go):go();
+})();
+</script>
 </body>
 
 </html>

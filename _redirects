@@ -5,6 +5,9 @@
 /videos      /index.html   200
 /contact     /index.html   200
 
+# jev. HQ, the private dashboard (password protected)
+/hq          /hq.html      200
+
 # Old Wix addresses go to their new homes
 /home        /             301
 /store       /shop         301

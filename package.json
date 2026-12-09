@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "thelonerjev.com: the site's server functions need Netlify Blobs (the store for jev. HQ visit data)",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}
