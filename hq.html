@@ -587,7 +587,12 @@ function clickLine(e,tap){const t=e[0],sec=e[2],label=e[3]||'',cat=e[4]||'',href
   else if(kind==='product'){k='店';text=`${tap} the ${label}`;note=cat?'Went to your store'+to:'On '+pg;}
   else if(kind==='show'){k='演';text=label==='the map'?`${tap} the map`:label.length<=28?`${tap} the ${label} show`:`${tap} ${quoted(label)}`;note=cat?'Went to get tickets'+to:'On '+pg;}
   else if(kind==='welcome')text=`${tap} ${quoted(label)} on the welcome screen`;
-  else if(kind==='preview'){k='音';const song=label.replace(/^(Play a 40-second preview of|Pause the preview of)\s*/,'');text=/^Pause/.test(label)?`Paused the preview of ${song}`:`Played the preview of ${song}`;}
+  else if(kind==='preview'){k='音';let m;
+    if(/^Next song/.test(label))text='Skipped to the next song';else if(/^Previous song/.test(label))text='Went back a song';
+    else if(/^Preview position/.test(label))text='Jumped around in the preview';
+    else if((m=/^Pause (?:the preview of )?(.+)/.exec(label)))text=`Paused ${m[1]}`;
+    else if((m=/^Play (?:a 40-second preview of |the preview of )(.+)/.exec(label)))text=`Played the preview of ${m[1]}`;
+    else if((m=/^Play (.+)/.exec(label)))text=`Played ${m[1]} from the top`;else text=`${tap} ${quoted(label)}`;}
   else if(kind==='wav'){k='店';text=`${tap} ${quoted(label.replace(/\. Opens checkout in a new tab$/,''))}`;note='Went to checkout'+to;}
   else if(kind==='contact'||cat==='Contact'){k='文';const addr=href.replace(/^(mailto|tel):/i,'');text=`${tap} ${label?quoted(label):'a contact link'}`;note=(/^tel:/i.test(href)?'To call you':'To send you an email')+(addr&&!label.includes(addr)?' at '+addr:'');}
   else if(kind==='dead'){text=/^\(.*\)$/.test(label)?`${tap} ${label.slice(1,-1)} on ${pg}`:`${tap} ${quoted(label)} on ${pg}`;note='It isn’t a button, so nothing happened';}

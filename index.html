@@ -596,118 +596,220 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
   .sx-sweep{animation:none;display:none}
 }
 /* ================= the WAV catalog (shop page, WAVs tab) =================
-   The Merch / WAVs switch sits beside SHOP in the menu. Each project is a record: its cover as the sleeve, the disc sliding
-   out (further for the chosen one) and spinning while a preview plays. The chosen project opens below as a dark panel in the
-   jev. Brand Book colours: Bone text on Ink, Loner Red for what's playing and for Loner Fridays.                          */
+   Built like a streaming app: a library list of the projects (cards on phones), the chosen project as an album page with its
+   cover's colour washing down behind the title, the tracklist, and a floating now-playing bar while a preview plays.
+   Ink #121212 surfaces, Bone text and buttons, Loner Red for the play button and what's playing (a lighter red on dark).   */
 .shop.wavs .sx-wrap,.shop:not(.wavs) .sm{display:none}
 .shop.wavs .sx-front{opacity:.35}
-.sx-cur{display:flex;align-items:center;gap:14px}
-.sx-sub{display:inline-flex;align-items:center;gap:2px;padding-left:14px;border-left:1px solid rgba(255,255,255,.4)}
-.sx-sub button{appearance:none;border:0;background:none;margin:0;cursor:pointer;font:700 10px/1 var(--hel,Helvetica,Arial,sans-serif);letter-spacing:.26em;text-transform:uppercase;
-  padding:7px 8px 7px 10px;border-radius:2px;color:rgba(255,255,255,.8);text-shadow:0 1px 10px rgba(17,14,13,.7);transition:background .25s,color .25s;display:inline-flex;align-items:center}
-.sx-sub button:hover{color:#fff}
-.sx-sub button[aria-pressed="true"]{background:#EDE6D8;color:#110E0D;text-shadow:none}
-.sx-sub button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.sx-off{margin-left:7px;padding:3px 5px;border-radius:2px;background:#A50E16;color:#fff;font-size:9px;letter-spacing:.06em;text-shadow:none}
+.shop.bar-on .sx-credit{opacity:0;pointer-events:none}
 
-.sm{position:relative;z-index:7;padding:var(--top) clamp(16px,3vw,44px) 90px;--top:max(calc(env(safe-area-inset-top,0px) + 150px),34vh,calc(24vw - 2vh));--s:clamp(150px,13vw,210px)}
-.sm-shelf{display:flex;justify-content:center;gap:clamp(18px,2.4vw,44px);max-width:1180px;margin:0 auto}
-.sm-rec{appearance:none;border:0;background:none;margin:0;padding:0;color:#fff;font:inherit;text-align:left;cursor:pointer;flex:0 0 auto;width:calc(var(--s) * 1.4);-webkit-tap-highlight-color:transparent}
-.sm-rec:focus-visible{outline:2px solid #fff;outline-offset:6px}
-.sm-vinyl{position:relative;display:block;width:var(--s);height:var(--s)}
-.sm-sleeve{position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:3px;background:#110E0D;box-shadow:0 0 0 1px rgba(237,230,216,.24),0 26px 44px -24px rgba(17,14,13,.95);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.sm-sleeve img{display:block;width:100%;height:100%;object-fit:cover}
-.sm-disc{position:absolute;z-index:1;top:3%;left:3%;width:94%;height:94%;transform:translateX(10%);transition:transform .75s cubic-bezier(.2,.8,.2,1)}
-.sm-spin{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#15110f 0 1px,#0b0908 1.4px 2.8px);box-shadow:inset 0 0 0 3px #070605,0 10px 26px -12px rgba(0,0,0,.8)}
-.sm-spin::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 9%,rgba(255,255,255,.1) 13%,transparent 19% 54%,rgba(255,255,255,.07) 61%,transparent 67%)}
-.sm-spin img{position:absolute;left:32%;top:32%;width:36%;height:36%;border-radius:50%;object-fit:cover}
-.sm-spin::before{content:"";position:absolute;z-index:2;left:48%;top:48%;width:4%;height:4%;border-radius:50%;background:#0b0908}
-.sm-rec:hover .sm-disc{transform:translateX(20%)}
-.sm-rec.on .sm-disc{transform:translateX(38%)}
-.sm-rec.spin .sm-spin{animation:smSpin 1.9s linear infinite}
-@keyframes smSpin{to{transform:rotate(360deg)}}
-.sm-rec:not(.on) .sm-sleeve{transform:scale(.96)}
-.sm-rec:not(.on):hover .sm-sleeve{transform:none}
-.sm-cap{display:grid;gap:4px;width:var(--s);margin-top:14px;text-shadow:0 1px 10px rgba(17,14,13,.75)}
-.sm-cap b{font-size:14px;font-weight:700;line-height:1.2}
-.sm-rec.on .sm-cap b{text-decoration:underline 2px;text-underline-offset:5px}
-.sm-cap span{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.72)}
-.sm-cap em{font-style:normal;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
-.sm-cap s,.sm-all s,.sm-b s{font-weight:400;opacity:.6}
+/* the Merch / WAVs switch: a pill with a Bone thumb that slides to the chosen side */
+.sx-seg{position:absolute;z-index:9;top:calc(env(safe-area-inset-top,0px) + clamp(16px,2.6vh,28px) + clamp(54px,5.2vw,80px) / 2 - 23px);right:clamp(16px,3vw,44px);
+  display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:rgba(17,14,13,.58);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:inset 0 0 0 1px rgba(237,230,216,.2),0 12px 30px -14px rgba(0,0,0,.7)}
+.sx-thumb{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:#EDE6D8;box-shadow:0 2px 10px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sx-seg[data-on="wavs"] .sx-thumb{transform:translateX(100%)}
+.sx-seg button{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;margin:0;padding:0 20px;border:0;border-radius:999px;background:none;
+  color:rgba(237,230,216,.8);font:700 14px/1 var(--hel,Helvetica,Arial,sans-serif);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .35s}
+.sx-seg button:hover{color:#fff}
+.sx-seg button[aria-pressed="true"]{color:#110E0D}
+.sx-seg button:focus-visible{outline:2px solid #EDE6D8;outline-offset:2px}
+.sx-seg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.sx-off{position:absolute;top:-9px;right:-6px;padding:3px 6px;border-radius:999px;background:#A50E16;color:#fff;font-size:10px;letter-spacing:.02em;box-shadow:0 0 0 2px rgba(17,14,13,.6)}
 
-.sm-sheet{position:relative;max-width:1000px;margin:clamp(30px,5vh,56px) auto 0;padding:clamp(20px,2.6vw,36px);background:rgba(17,14,13,.86);color:#EDE6D8;border-radius:6px;
-  box-shadow:0 0 0 1px rgba(237,230,216,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.sm-fri{display:flex;align-items:center;gap:14px;margin:0 0 26px;padding:12px 16px;border-radius:3px;background:#A50E16;color:#fff}
-.sm-seal{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#EDE6D8;color:#A50E16;font:800 21px/1 "Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif}
+/* the page: library on the left, album on the right (desktop) */
+.sm{position:relative;z-index:7;display:grid;grid-template-columns:clamp(240px,20vw,300px) minmax(0,1fr);gap:12px;align-items:start;max-width:1500px;margin:0 auto;
+  padding:var(--top) clamp(16px,3vw,44px) 130px;--top:max(calc(env(safe-area-inset-top,0px) + 150px),34vh,calc(24vw - 2vh));--sub:rgba(237,230,216,.64);--hot:#F04A52;color:#fff}
+.sm-lib{position:sticky;top:16px;padding:16px 8px 8px;border-radius:8px;background:#121212}
+.sm-lh{margin:0 8px 12px;font-size:16px;font-weight:700;letter-spacing:-.01em;color:#fff}
+.sm-ll{display:grid;gap:2px}
+.sm-item{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) 16px;gap:12px;align-items:center;width:100%;margin:0;padding:8px;border:0;border-radius:6px;background:none;
+  color:#fff;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.sm-item.on{background:rgba(255,255,255,.12)}
+.sm-item:focus-visible{outline:2px solid #EDE6D8;outline-offset:-2px}
+.sm-it img{display:block;width:48px;height:48px;border-radius:4px;object-fit:cover}
+.sm-in{min-width:0}
+.sm-in b{display:block;overflow:hidden;font-size:15px;font-weight:600;white-space:nowrap;text-overflow:ellipsis}
+.sm-in span{display:block;margin-top:4px;font-size:13px;color:var(--sub);white-space:nowrap}
+.sm-in s,.sm-buyall s,.sm-b s,.sm-bb s{font-weight:400;opacity:.6}
+.sm-spk{display:grid;place-items:center;opacity:0;color:var(--hot)}
+.sm-spk svg{width:16px;height:16px;fill:currentColor}
+.sm-item.playing .sm-spk{opacity:1}
+
+/* the album page */
+.sm-sheet{position:relative;min-width:0;overflow:hidden;border-radius:8px;background:#121212;--tint:rgb(72,72,72)}
+.sm-fri{display:flex;align-items:center;gap:14px;margin:0;padding:12px 20px;background:#A50E16;color:#fff}
+.sm-seal{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#EDE6D8;color:#A50E16;font:800 19px/1 "Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif}
 .sm-fri p{margin:0;font-size:14px;line-height:1.4}
-.sm-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(16px,2vw,28px);align-items:end}
-.sm-art{display:block;width:clamp(96px,9vw,140px);height:auto;aspect-ratio:1;border-radius:3px;object-fit:cover}
-.sm-id h2{margin:0;font-size:clamp(28px,3vw,46px);font-weight:800;line-height:.95;letter-spacing:-.035em;color:#fff}
-.sm-meta{margin:10px 0 0;font-size:10px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:rgba(237,230,216,.62)}
-.sm-blurb{margin:8px 0 0;max-width:52ch;font-size:14px;line-height:1.45;color:rgba(237,230,216,.82)}
-.sm-all{display:grid;gap:5px;justify-items:start;padding:14px 18px;border-radius:3px;background:#EDE6D8;color:#110E0D;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;transition:background .2s,transform .2s}
-.sm-all b{font-size:21px;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
-a.sm-all:hover{background:#fff;transform:translateY(-1px)}
-.sm a.sm-all{color:#110E0D}
+.sm-hero{display:flex;align-items:flex-end;gap:clamp(18px,2vw,28px);padding:clamp(44px,5vw,72px) clamp(18px,2.4vw,32px) clamp(18px,2.4vw,28px);
+  background-color:var(--tint);background-image:linear-gradient(180deg,transparent,rgba(18,18,18,.55));transition:background-color .6s}
+.sm-art{flex:none;display:block;width:clamp(150px,14vw,232px);height:auto;aspect-ratio:1;border-radius:4px;object-fit:cover;box-shadow:0 8px 60px rgba(0,0,0,.55)}
+.sm-hd{min-width:0}
+.sm-kind{font-size:14px;font-weight:600}
+.sm-hd h2{margin:8px 0 14px;overflow-wrap:anywhere;font-size:clamp(40px,5.2vw,86px);font-weight:900;line-height:.95;letter-spacing:-.045em;color:#fff}
+.sm-by{margin:0;font-size:14px;color:rgba(255,255,255,.78)}
+.sm-by b{color:#fff}
+.sm-body{padding:0 clamp(16px,2.4vw,32px) 30px;background-color:#121212;background-image:linear-gradient(180deg,var(--tint) -160px,rgba(18,18,18,0) 240px)}
+.sm-act{display:flex;align-items:center;gap:20px;padding:24px 0 22px}
+.sm-big{flex:none;display:grid;place-items:center;width:56px;height:56px;margin:0;padding:0;border:0;border-radius:50%;background:#A50E16;color:#fff;cursor:pointer;box-shadow:0 10px 24px -10px rgba(0,0,0,.7);transition:transform .15s,background .2s}
+.sm-big:hover{transform:scale(1.05);background:#B9131C}
+.sm-big svg{width:22px;height:22px;fill:currentColor}
+.sm-big svg:nth-of-type(1){margin-left:3px}
+.sm-big svg:nth-of-type(2),.sm-big.playing svg:nth-of-type(1){display:none}
+.sm-big.playing svg:nth-of-type(2){display:block}
+.sm-big:focus-visible,.sm-play:focus-visible,.sm-bar button:focus-visible{outline:2px solid #EDE6D8;outline-offset:3px}
+.sm-buyall{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 22px;border-radius:999px;background:#EDE6D8;color:#110E0D;font-size:14px;font-weight:700;white-space:nowrap;transition:transform .15s,background .2s}
+.sm-buyall b{font-variant-numeric:tabular-nums}
+.sm a.sm-buyall{color:#110E0D}
+a.sm-buyall:hover{transform:scale(1.04);background:#fff}
+a.sm-buyall:focus-visible,a.sm-b:focus-visible,a.sm-bb:focus-visible{outline:2px solid #EDE6D8;outline-offset:3px}
+.sm-buyall.soon,.sm-buyall.wait{background:none;color:var(--sub);box-shadow:inset 0 0 0 1px rgba(237,230,216,.3)}
+.sm-fmt{padding:3px 6px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(237,230,216,.35);font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--sub)}
+.sm-th,.sm-tr{display:grid;grid-template-columns:40px minmax(0,1fr) 64px 92px;gap:16px;align-items:center}
+.sm-th{margin:0 0 14px;padding:0 16px 8px;border-bottom:1px solid rgba(255,255,255,.1);font-size:13px;color:var(--sub)}
+.sm-th span:first-child{text-align:center}
+.sm-thd,.sm-thp{justify-self:end}
+.sm-thd svg{display:block;width:16px;height:16px}
+.sm-list{list-style:none;margin:0;padding:0}
+.sm-tr{height:56px;padding:0 16px;border-radius:4px;cursor:pointer;transition:background .15s}
+.sm-play{position:relative;display:grid;place-items:center;width:40px;height:40px;margin:0;padding:0;border:0;background:none;color:var(--sub);cursor:pointer}
+.sm-n{font-size:16px;font-variant-numeric:tabular-nums}
+.sm-play svg{display:none;width:14px;height:14px;fill:#fff}
+.sm-eq{display:none;align-items:flex-end;gap:2px;height:14px}
+.sm-eq i{width:3px;height:30%;border-radius:1px;background:var(--hot);animation:smEq .8s ease-in-out infinite alternate}
+.sm-eq i:nth-child(2){animation-delay:-.35s;animation-duration:.7s}.sm-eq i:nth-child(3){animation-delay:-.6s;animation-duration:.9s}.sm-eq i:nth-child(4){animation-delay:-.2s;animation-duration:.75s}
+@keyframes smEq{to{height:100%}}
+.sm-tr.playing .sm-n{display:none}
+.sm-tr.playing .sm-eq{display:flex}
+.sm-tr.cur:not(.playing) .sm-n{color:var(--hot)}
+.sm-tt{min-width:0}
+.sm-tt b{display:block;overflow:hidden;font-size:16px;font-weight:400;color:#fff;white-space:nowrap;text-overflow:ellipsis}
+.sm-tr.cur .sm-tt b{color:var(--hot)}
+.sm-tt span{display:block;margin-top:3px;overflow:hidden;font-size:14px;color:var(--sub);white-space:nowrap;text-overflow:ellipsis}
+.sm-d{justify-self:end;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.sm-b{justify-self:end;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 15px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(237,230,216,.32);color:#fff;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;transition:background .15s,color .15s,box-shadow .15s}
 .sm a.sm-b{color:#fff}
-.sm a.sm-b:hover{color:#110E0D}
-a.sm-all:focus-visible,a.sm-b:focus-visible,.sm-play:focus-visible{outline:2px solid #EDE6D8;outline-offset:3px}
-.sm-all.soon,.sm-all.wait{background:none;color:rgba(237,230,216,.72);box-shadow:inset 0 0 0 1px rgba(237,230,216,.3)}
-.sm-list{list-style:none;margin:clamp(20px,3vh,30px) 0 0;padding:0;border-top:1px solid rgba(237,230,216,.14)}
-.sm-tr{position:relative;display:grid;grid-template-columns:36px 28px minmax(0,1fr) 52px auto;align-items:center;gap:12px;min-height:56px;padding:6px 4px;border-bottom:1px solid rgba(237,230,216,.1);transition:background .2s}
-.sm-tr:hover{background:rgba(237,230,216,.04)}
-.sm-tr::after{content:"";position:absolute;left:0;bottom:-1px;width:calc(var(--p,0) * 100%);height:2px;background:#A50E16;opacity:0}
-.sm-tr.cur::after{opacity:1}
-.sm-play{appearance:none;display:grid;place-items:center;width:34px;height:34px;margin:0;padding:0;border-radius:50%;border:1px solid rgba(237,230,216,.45);background:none;color:#EDE6D8;cursor:pointer;transition:background .2s,border-color .2s}
-.sm-play svg{width:14px;height:14px;fill:currentColor}
-.sm-play .i-pause,.sm-tr.playing .sm-play .i-play{display:none}
-.sm-tr.playing .sm-play .i-pause{display:block}
-.sm-play:hover{border-color:#EDE6D8}
-.sm-tr.playing .sm-play{background:#A50E16;border-color:#A50E16;color:#fff}
-.sm-n{font-size:11px;font-weight:700;letter-spacing:.12em;color:rgba(237,230,216,.45);font-variant-numeric:tabular-nums}
-.sm-t{overflow:hidden;font-size:15px;font-weight:700;color:#fff;text-overflow:ellipsis;white-space:nowrap}
-.sm-t i{font-style:normal;font-weight:400;color:rgba(237,230,216,.6)}
-.sm-d{font-size:12px;color:rgba(237,230,216,.55);text-align:right;font-variant-numeric:tabular-nums}
-.sm-b{justify-self:end;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(237,230,216,.5);color:#fff;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;transition:background .2s,color .2s}
-.sm-b > span{font-size:10px;letter-spacing:.2em;text-transform:uppercase}
-a.sm-b:hover{background:#EDE6D8;color:#110E0D}
-.sm-b.soon{box-shadow:none;padding-right:2px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(237,230,216,.5)}
-.sm-b.wait{opacity:.55}
-.sm-foot{display:grid;gap:8px;max-width:70ch;margin-top:22px;font-size:12px;line-height:1.55;color:rgba(237,230,216,.62)}
+.sm a.sm-b:hover{background:#EDE6D8;color:#110E0D;box-shadow:none}
+.sm-b.soon{box-shadow:none;padding-right:4px;font-size:13px;font-weight:600;color:var(--sub)}
+.sm-b.wait{opacity:.5}
+@media (hover:hover){
+  .sm-item:hover{background:rgba(255,255,255,.07)}
+  .sm-item.on:hover{background:rgba(255,255,255,.14)}
+  .sm-tr:hover{background:rgba(255,255,255,.08)}
+  .sm-tr:hover .sm-n,.sm-tr:hover .sm-eq{display:none}
+  .sm-tr:hover .sm-play svg:nth-of-type(1){display:block}
+  .sm-tr.playing:hover .sm-play svg:nth-of-type(1){display:none}
+  .sm-tr.playing:hover .sm-play svg:nth-of-type(2){display:block}
+  .sm-tr:hover .sm-b:not(.soon){box-shadow:inset 0 0 0 1px rgba(237,230,216,.85)}
+}
+.sm-foot{display:grid;gap:4px;max-width:72ch;margin-top:34px;font-size:12px;line-height:1.6;color:var(--sub)}
 .sm-foot p{margin:0}
 .sm-foot b{color:#EDE6D8}
+.sm-date{margin-bottom:6px !important;font-size:14px;color:#fff}
+.sm-p{margin-top:8px !important;font-size:11px}
 .sm .sm-credit{display:none}
+
+/* the floating now-playing bar */
+.sm-bar{position:fixed;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:min(980px,calc(100vw - 32px));transform:translateX(-50%);
+  display:grid;grid-template-columns:48px minmax(0,1fr) minmax(250px,1.6fr) minmax(0,1fr);gap:14px;align-items:center;padding:10px 16px 10px 10px;border-radius:12px;
+  background:rgba(18,18,18,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 0 0 1px rgba(255,255,255,.07),0 20px 50px -14px rgba(0,0,0,.85);color:#fff;
+  animation:smBarIn .45s cubic-bezier(.2,.8,.2,1)}
+.sm-bar[hidden]{display:none}
+@keyframes smBarIn{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translateX(-50%)}}
+.sm-bt{display:block;width:48px;height:48px;border-radius:4px;object-fit:cover}
+.sm-bi{min-width:0}
+.sm-bi b{display:block;overflow:hidden;font-size:14px;font-weight:600;white-space:nowrap;text-overflow:ellipsis}
+.sm-bi span{display:block;margin-top:3px;overflow:hidden;font-size:12px;color:var(--sub,rgba(237,230,216,.64));white-space:nowrap;text-overflow:ellipsis}
+.sm-bc{display:grid;gap:5px;justify-items:center}
+.sm-btn{display:flex;align-items:center;gap:20px}
+.sm-prev,.sm-next{display:grid;place-items:center;width:28px;height:28px;margin:0;padding:0;border:0;background:none;color:rgba(255,255,255,.72);cursor:pointer;transition:color .15s}
+.sm-prev:hover,.sm-next:hover{color:#fff}
+.sm-prev svg,.sm-next svg{width:15px;height:15px;fill:currentColor}
+.sm-pp{display:grid;place-items:center;width:34px;height:34px;margin:0;padding:0;border:0;border-radius:50%;background:#fff;color:#000;cursor:pointer;transition:transform .15s}
+.sm-pp:hover{transform:scale(1.07)}
+.sm-pp svg{width:14px;height:14px;fill:currentColor}
+.sm-pp .i-pl{margin-left:2px}
+.sm-pp .i-pa,.sm-bar.playing .sm-pp .i-pl{display:none}
+.sm-bar.playing .sm-pp .i-pa{display:block}
+.sm-bp{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:8px;align-items:center;width:100%;font-size:11px;color:rgba(237,230,216,.64);font-variant-numeric:tabular-nums}
+.sm-bp .t0{text-align:right}
+.sm-bar-prog{position:relative;display:flex;align-items:center;height:14px;cursor:pointer;touch-action:none}
+.sm-bar-prog::before{content:"";position:absolute;left:0;right:0;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
+.sm-bar-prog i{position:absolute;left:0;height:4px;border-radius:2px;background:#fff}
+.sm-bar-prog:hover i{background:#F04A52}
+.sm-bar-prog:focus-visible{outline:2px solid #EDE6D8;outline-offset:2px;border-radius:3px}
+.sm-bb{justify-self:end;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 16px;border-radius:999px;background:#EDE6D8;color:#110E0D;font-size:13px;font-weight:700;white-space:nowrap;transition:transform .15s,background .2s}
+.sm a.sm-bb{color:#110E0D}
+a.sm-bb:hover{transform:scale(1.04);background:#fff}
+.sm-bb.soon{background:none;color:rgba(237,230,216,.64);font-weight:600}
 @media (min-width:1100px){
   .sm{--top:max(calc(var(--artT) + var(--aw) * .2195 + 8px),calc(clamp(16px,2.6vh,28px) + clamp(54px,5.2vw,80px) + 190px))}
 }
-/* phones and tablets: the records in a swipeable row under the menu, the panel full width */
+/* phones and tablets: the switch sits between the logo and the menu button, the projects become swipeable cards
+   above the album page, and the bar shrinks to a mini player */
 @media (max-width:1099px){
-  .sm{padding:calc(env(safe-area-inset-top,0px) + clamp(76px,9vh,96px) + 172px) 0 44px;--s:clamp(128px,38vw,210px)}
-  .sm-shelf{justify-content:flex-start;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:6px 16px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .sm-shelf::-webkit-scrollbar{display:none}
-  .sm-rec{width:calc(var(--s) * 1.3);scroll-snap-align:start;scroll-margin-left:16px}
-  .sm-sheet{margin:22px 12px 0;padding:20px 14px 18px}
-  .sm-top{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}
-  .sm-art{width:88px}
-  .sm-id h2{font-size:clamp(24px,7vw,34px)}
-  .sm-blurb{font-size:13px}
-  .sm-all{grid-column:1/-1;grid-template-columns:1fr auto;align-items:center;justify-items:stretch}
-  .sm-all b{justify-self:end}
-  .sm-tr{grid-template-columns:34px minmax(0,1fr) auto;gap:10px;min-height:58px}
-  .sm-n,.sm-d{display:none}
-  .sm-t{white-space:normal;font-size:14px;line-height:1.3}
-  .sm-t i{display:block;font-size:12px}
-  .sm .sm-credit{display:block;position:relative;left:auto;bottom:auto;margin:22px 16px 0;text-align:center}
+  .sx-seg{left:50%;right:auto;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 24px)}
+  .sx-seg button{height:36px;padding:0 15px;gap:7px;font-size:13px}
+  .sx-seg svg{width:17px;height:17px}
+  .sm{display:block;padding:calc(env(safe-area-inset-top,0px) + clamp(76px,9vh,96px) + 172px) 0 calc(env(safe-area-inset-bottom,0px) + 100px)}
+  .sm-lib{position:static;padding:0;border-radius:0;background:none}
+  .sm-lh{margin:0 16px 10px;font-size:20px;text-shadow:0 1px 12px rgba(17,14,13,.8)}
+  .sm-ll{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:0 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .sm-ll::-webkit-scrollbar{display:none}
+  .sm-item{flex:0 0 clamp(136px,40vw,190px);display:block;padding:8px 8px 10px;border-radius:8px;background:rgba(18,18,18,.55);scroll-snap-align:start;scroll-margin-left:16px}
+  .sm-item.on{background:rgba(18,18,18,.92);box-shadow:inset 0 0 0 1px rgba(237,230,216,.25)}
+  .sm-it img{width:100%;height:auto;aspect-ratio:1;border-radius:5px}
+  .sm-in{display:block;margin-top:9px}
+  .sm-in b{font-size:14px}
+  .sm-in span{font-size:12px;white-space:normal}
+  .sm-spk{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;background:rgba(18,18,18,.85)}
+  .sm-sheet{margin:16px 12px 0}
+  .sm-fri{padding:12px 16px}
+  .sm-hero{flex-direction:column;align-items:flex-start;gap:18px;padding:28px 16px 18px}
+  .sm-art{align-self:center;width:min(64vw,270px)}
+  .sm-hd h2{margin:6px 0 10px;font-size:clamp(30px,9vw,46px)}
+  .sm-by{font-size:13px}
+  .sm-body{padding:0 10px 24px}
+  .sm-act{gap:14px;padding:16px 6px 14px}
+  .sm-buyall{height:40px;padding:0 18px}
+  .sm-th{display:none}
+  .sm-tr{grid-template-columns:30px minmax(0,1fr) auto;gap:12px;height:62px;padding:0 6px}
+  .sm-play{width:30px}
+  .sm-n{font-size:15px}
+  .sm-d{display:none}
+  .sm-tt b{font-size:15px}
+  .sm-tt span{font-size:13px}
+  .sm .sm-credit{display:block;position:relative;left:auto;bottom:auto;margin:24px 16px 0;text-align:center}
+  .shop.bar-on .sm .sm-credit{opacity:1;pointer-events:auto}
+  .sm-bar{left:8px;right:8px;width:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:none;grid-template-columns:40px minmax(0,1fr) auto auto;gap:10px;padding:8px 10px 12px 8px;border-radius:10px;animation-name:smBarInM}
+  @keyframes smBarInM{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .sm-bt{width:40px;height:40px}
+  .sm-bc{display:contents}
+  .sm-prev,.sm-next{display:none}
+  .sm-bp{position:absolute;left:10px;right:10px;bottom:2px;display:block}
+  .sm-bp .t0,.sm-bp .t1{display:none}
+  .sm-bar-prog{height:8px}
+  .sm-bar-prog::before,.sm-bar-prog i{height:2px}
+  .sm-bb{height:32px;padding:0 13px}
 }
 @media (max-width:699px) and (max-height:700px){
   .sm{padding-top:calc(env(safe-area-inset-top,0px) + clamp(76px,9vh,96px) + 146px)}
 }
 @media (max-width:1099px) and (max-height:520px){
-  .sm{padding-top:calc(env(safe-area-inset-top,0px) + 66px)}
+  .sx-seg{left:auto;right:86px;transform:none;top:calc(env(safe-area-inset-top,0px) + 18px)}
+  .sx-seg button{height:32px;padding:0 13px;font-size:12px}
+  .sx-seg svg{display:none}
+  .sx-head{right:240px}
+  .sm{padding-top:calc(env(safe-area-inset-top,0px) + 98px)}
+}
+@media (max-width:359px){
+  .sx-seg button{padding:0 11px}
+  .sx-seg svg{display:none}
 }
 @media (prefers-reduced-motion: reduce){
-  .sm-rec.spin .sm-spin{animation:none}
-  .sm-disc,.sm-sleeve,.sm-all{transition:none}
+  .sx-thumb,.sm-big,.sm-buyall,.sm-bb,.sm-pp,.sm-hero{transition:none}
+  .sm-eq i{animation:none;height:70%}
+  .sm-bar{animation:none}
 }
 /* ================= SHOWS PAGE ================= */
 .sh-wrap{padding-top:0}
@@ -1737,14 +1839,14 @@ const SHOP={
    Loner Fridays: on the first Friday of each month (Toronto time) every WAV shows 25% off and the checkout link carries
    the discount code below, which applies the discount in Shopify. Newest project first.                                */
 const MUSIC={fridays:{code:'LONERFRIDAY',off:25},song:1,releases:[
-    {id:"lonerwrld-vol-2",sku:"LW2",title:"LONERWRLD, vol 2",year:2025,price:5,blurb:"a mixtape series by the LONER. the second instalment.",
+    {id:"lonerwrld-vol-2",sku:"LW2",kind:"Mixtape",date:"2025-09-30",title:"LONERWRLD, vol 2",year:2025,price:5,blurb:"a mixtape series by the LONER. the second instalment.",
      tracks:[["ANNIE.",157,"HILLARI"],["I LOVE YOU, jev.",129],["JAMAICAN CUISINE.",123],["MEGATRON.",121],["GOD, MY BIG HOMIE.",131],["RUNITUP.",206,"Planet Giza"],["TRUTH.",175]]},
-    {id:"when-angels-cry",sku:"WAC",title:"when angels cry.",year:2024,price:8,blurb:"the debut album.",
+    {id:"when-angels-cry",sku:"WAC",kind:"Album",date:"2024-06-14",title:"when angels cry.",year:2024,price:8,blurb:"the debut album.",
      tracks:[["ALICE.",179],["THE ART OF WAR.",154,"Darion Harris"],["VILLIANS THEME.",207],["THE FEEL$ (interlude).",67],["FAMOUS.",120],["SAVE A SPOT FOR ME.",194],["WINGS IN THE SKY.",155],["WIPE MY TEARS.",240,"August Charles"],["CALL ME BACK.",215,"Raemi"],["THE KILLER SHEWOLF.",157],["THE MAN ON FIRE (interlude).",85],["WONDERLAND.",243,"Aero Austaire"],["THE SAMURAI'S MONOLOGUE.",129]]},
-    {id:"lonerwrld-vol-1",sku:"LW1",title:"LONERWRLD, vol 1",year:2023,price:5,blurb:"a mixtape series by the LONER. the first instalment.",
+    {id:"lonerwrld-vol-1",sku:"LW1",kind:"Mixtape",date:"2023-09-22",title:"LONERWRLD, vol 1",year:2023,price:5,blurb:"a mixtape series by the LONER. the first instalment.",
      tracks:[["lonrwrld (freestyle)",152],["who?",162],["Garden",172],["Fly god manners",131],["Lucky 9",139,"Bailey Daniel"],["Doctor, can you help me",183]]},
-    {id:"the-color-grey",sku:"TCG",title:"the color grey.",year:2022,price:5,blurb:"a villain's origin story: what happens when your inner child gets hurt.",
-     tracks:[["where's the confetti?",201,0,1],["and then i got revenge.",111,"Joshua Raw"],["black samurai.",175],["breathe",215,"KEZA",1],["grey.",164],["black benz.",142,0,1],["freedom or fame ?",196,"Willyynova"],["angel in the dark.",138]]}]};
+    {id:"the-color-grey",sku:"TCG",kind:"EP",date:"2022-12-20",title:"the color grey.",year:2022,price:5,blurb:"a villain's origin story: what happens when your inner child gets hurt.",
+     tracks:[["where's the confetti?",201],["and then i got revenge.",111,"Joshua Raw"],["black samurai.",175],["breathe",215,"KEZA"],["grey.",164],["black benz.",142],["freedom or fame ?",196,"Willyynova"],["angel in the dark.",138]]}]};
 const ORDER=['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
 SHOP.products.forEach(p=>{p.list=Object.keys(p.sizes).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));p.avail={};p.list.forEach(s=>p.avail[s]=true);});
 const N=SHOP.products.length;
@@ -1811,16 +1913,24 @@ const card=(p,i)=>`<a class="sx-card${p.vid?'':' nv'}" style="--i:${i}" data-i="
     <div class="sx-piece"><div class="sx-sway"><img src="${p.imgs[0]}" alt="" decoding="async"></div></div></div></a>`;
 page.innerHTML=`<div class="m-grain" aria-hidden="true"></div>
 <button class="m-home" id="s-home" aria-label="Back to home"><img src="logo.png" alt="jev."></button>
+<div class="sx-seg" data-on="merch" role="group" aria-label="What to shop"><span class="sx-thumb" aria-hidden="true"></span>
+  <button type="button" data-tab="merch" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 3.5 3.6 5.8 2 9.6l3 1.3V20.5h14V10.9l3-1.3-1.6-3.8-4.6-2.3c-.3 1.6-1.9 2.8-3.8 2.8S8.5 5.1 8.2 3.5Z"/></svg><span>Merch</span></button>
+  <button type="button" data-tab="wavs" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M6.6 12a5.4 5.4 0 0 1 5.4-5.4"/><path d="M17.4 12a5.4 5.4 0 0 1-5.4 5.4"/></svg><span>WAVs</span></button></div>
 <header class="sx-head">
   <h1 class="vh">Shop</h1>
-  <nav class="sx-menu" aria-label="Pages">${pages.map(m=>{const a=`<a href="#" data-label="${esc(m.dataset.label)}"${m.dataset.label==='Shop'?' class="cur" aria-current="page"':''}><span class="k" aria-hidden="true">${esc(m.dataset.kanji)}</span><span class="l">${esc(m.dataset.label)}</span></a>`;
-    return m.dataset.label==='Shop'?`<div class="sx-cur">${a}<span class="sx-sub" role="group" aria-label="What to shop"><button type="button" data-tab="merch" aria-pressed="true">Merch</button><button type="button" data-tab="wavs" aria-pressed="false">WAVs</button></span></div>`:a;}).join('')}</nav>
+  <nav class="sx-menu" aria-label="Pages">${pages.map(m=>`<a href="#" data-label="${esc(m.dataset.label)}"${m.dataset.label==='Shop'?' class="cur" aria-current="page"':''}><span class="k" aria-hidden="true">${esc(m.dataset.kanji)}</span><span class="l">${esc(m.dataset.label)}</span></a>`).join('')}</nav>
 </header>
 <section class="sx-wrap" aria-label="The pieces"><div class="sx-stage"><div class="sx-row" id="sx-row">${SHOP.products.map(card).join('')}</div></div>
   <div class="sx-nav"><button type="button" id="sx-prev" aria-label="Previous piece">‹</button><span><b id="sx-k">01</b> / ${pad(N)}</span><button type="button" id="sx-next" aria-label="Next piece">›</button></div>
   <p class="sx-credit">Artwork by<b>Boosiexcardigan</b></p></section>
-<section class="sm" id="sm" aria-label="WAV downloads"><div class="sm-shelf" role="group" aria-label="Projects"></div>
-  <article class="sm-sheet" id="sm-sheet"></article><p class="sx-credit sm-credit">Artwork by<b>Boosiexcardigan</b></p></section>`;
+<section class="sm" id="sm" aria-label="WAV downloads"><nav class="sm-lib" aria-label="Discography"></nav>
+  <article class="sm-sheet" id="sm-sheet"></article><p class="sx-credit sm-credit">Artwork by<b>Boosiexcardigan</b></p>
+  <div class="sm-bar" id="sm-bar" role="region" aria-label="Now playing" hidden><img class="sm-bt" alt="" width="48" height="48"><div class="sm-bi"><b></b><span></span></div>
+    <div class="sm-bc"><div class="sm-btn"><button type="button" class="sm-prev" aria-label="Previous song"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.3 2.6h1.6v10.8H3.3zM13 2.6v10.8L5.6 8z"/></svg></button>
+      <button type="button" class="sm-pp" aria-label="Play"><svg class="i-pl" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.6v10.8L13.2 8z"/></svg><svg class="i-pa" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.8 2.6h3v10.8h-3zM9.2 2.6h3v10.8h-3z"/></svg></button>
+      <button type="button" class="sm-next" aria-label="Next song"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.1 2.6h1.6v10.8h-1.6zM3 2.6v10.8L10.4 8z"/></svg></button></div>
+      <div class="sm-bp"><span class="t0">0:00</span><div class="sm-bar-prog" role="slider" tabindex="0" aria-label="Preview position" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><i></i></div><span class="t1">0:40</span></div></div>
+    <span class="sm-bb soon"></span></div></section>`;
 const row=page.querySelector('#sx-row'),cards=[...row.querySelectorAll('.sx-card')],kount=page.querySelector('#sx-k');
 page.querySelector('#s-home').addEventListener('click',()=>document.getElementById('back').click());
 page.querySelector('.sx-menu').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
@@ -1877,16 +1987,23 @@ cards.forEach(c=>{
 let rq=0;addEventListener('resize',()=>{if(!isOpen||rq)return;rq=requestAnimationFrame(()=>{rq=0;layout();play();});});
 const onMQ=()=>{if(isOpen){layout();play();}};
 [wide,reduce].forEach(m=>m.addEventListener?m.addEventListener('change',onMQ):m.addListener(onMQ));
-// ================= the WAV catalog: the Merch / WAVs switch beside SHOP opens it =================
-// Each project is a record: its sleeve (the cover) with the disc sliding out; the disc spins while a preview plays.
-// The chosen project opens below as a dark panel with the tracklist, 40-second previews and a buy button per song.
-// Buying goes straight to Shopify checkout (a cart link with that one song or project in it), like the merch.
-const REL=MUSIC.releases,live={},sm=page.querySelector('#sm'),shelf=sm.querySelector('.sm-shelf'),sheet=sm.querySelector('#sm-sheet');
+// ================= the WAV catalog (the Merch / WAVs switch at the top of the shop opens it) =================
+// Laid out like a streaming app: the projects in a library list (cards on phones), the chosen one as an album page with its
+// cover's colour washing down behind the title, a big play button and the tracklist, and a now-playing bar while a
+// 40-second preview plays. Buying goes straight to Shopify checkout (a cart link with that one song or project in it).
+const REL=MUSIC.releases,live={},sm=page.querySelector('#sm'),lib=sm.querySelector('.sm-lib'),sheet=sm.querySelector('#sm-sheet'),bar=sm.querySelector('#sm-bar'),seg=page.querySelector('.sx-seg');
 let store='wait',sel=0; // store: wait (still loading), ok (live store data), off (store unreachable: links open the product pages)
 const cover=r=>'covers/'+r.id+'.jpg'; // jev.'s own cover art, square
 const songName=s=>s[0]+(s[2]?' (feat. '+s[2]+')':'');
-const mmss=n=>Math.floor(n/60)+':'+pad(n%60);
+const who=s=>'jev.'+(s[2]?', '+s[2]:'');
+const mmss=n=>Math.floor(n/60)+':'+pad(Math.floor(n%60));
+const length=r=>{const s=r.tracks.reduce((a,t)=>a+t[1],0);return Math.floor(s/60)+' min '+(s%60)+' sec';};
 const usd=n=>'$'+(Math.round(n*100)%100?n.toFixed(2):String(Math.round(n)));
+const I={play:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.6v10.8L13.2 8z"/></svg>',pause:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.8 2.6h3v10.8h-3zM9.2 2.6h3v10.8h-3z"/></svg>',
+  prev:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.3 2.6h1.6v10.8H3.3zM13 2.6v10.8L5.6 8z"/></svg>',next:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.1 2.6h1.6v10.8h-1.6zM3 2.6v10.8L10.4 8z"/></svg>',
+  clock:'<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.3V8l2.6 1.6"/></svg>',
+  spk:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.6L8 3v10L4.6 10H2zM10.2 5.2a4 4 0 0 1 0 5.6l-.9-.9a2.7 2.7 0 0 0 0-3.8zM12 3.4a6.5 6.5 0 0 1 0 9.2l-.9-.9a5.2 5.2 0 0 0 0-7.4z"/></svg>'};
+const eq='<span class="sm-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
 // Loner Fridays: the first Friday of each month, Toronto time (add ?friday=preview to the address to see the look)
 const fri=(()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Toronto',year:'numeric',month:'numeric',day:'numeric',weekday:'short'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
   const y=+p.year,m=+p.month,d=+p.day,first=(y,m)=>1+(5-new Date(Date.UTC(y,m-1,1)).getUTCDay()+7)%7;
@@ -1895,6 +2012,7 @@ const fri=(()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{time
   return {on:today||preview,code:today,next:new Date(Date.UTC(ny,nm-1,nd)).toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})};})();
 const off=MUSIC.fridays.off,cut=n=>Math.round(n*(100-off))/100;
 const priceHTML=n=>fri.on?`<s>${usd(n)}</s> ${usd(cut(n))}`:usd(n);
+const paid=n=>usd(fri.on?cut(n):n);
 // what a buy button does for one project or song
 function target(r,sku,soon,price){
   if(soon||(store!=='ok'&&r.tracks.some(s=>s[3])))return {soon:1}; // a project still waiting on WAVs isn't in the store yet
@@ -1903,65 +2021,100 @@ function target(r,sku,soon,price){
     return {href:STORE+'/cart/'+v.id+':1'+(fri.code?'?discount='+encodeURIComponent(MUSIC.fridays.code):''),price:v.price};}
   return {href:STORE+'/products/'+encodeURIComponent(r.id+'-wav'),price};}
 const allTarget=r=>target(r,r.sku+'-ALL',r.tracks.some(s=>s[3]),r.price);
-function shelfHTML(){return REL.map((r,i)=>{const t=allTarget(r);
-  return `<button type="button" class="sm-rec${i===sel?' on':''}" data-r="${i}" aria-pressed="${i===sel}" aria-controls="sm-sheet" aria-label="${esc(r.title)}, ${r.year}, ${r.tracks.length} songs">
-    <span class="sm-vinyl" aria-hidden="true"><span class="sm-disc"><span class="sm-spin"><img src="${cover(r)}" alt="" decoding="async"></span></span><span class="sm-sleeve"><img src="${cover(r)}" alt="" decoding="async"></span></span>
-    <span class="sm-cap" aria-hidden="true"><b>${esc(r.title)}</b><span>${r.year}, ${r.tracks.length} songs</span><em>${t.soon?'Soon':priceHTML(t.price)}</em></span></button>`;}).join('');}
+const songTarget=(r,i)=>target(r,r.sku+'-'+pad(i+1),!!r.tracks[i][3],MUSIC.song);
+// each cover's colour, read from the picture itself, washes down behind its album page (like a streaming app does)
+const tint={};
+function tintOf(r,cb){if(tint[r.id])return cb(tint[r.id]);const im=new Image();
+  im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,24,24);
+      const d=x.getImageData(0,0,24,24).data;let R=0,G=0,B=0,W=0;
+      for(let i=0;i<d.length;i+=4){const w=1+(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]))/24;R+=d[i]*w;G+=d[i+1]*w;B+=d[i+2]*w;W+=w;}
+      let c3=[R/W,G/W,B/W];const top=Math.max(...c3);if(top>140)c3=c3.map(v=>v*140/top);tint[r.id]=`rgb(${c3.map(Math.round).join(',')})`;}catch(e){tint[r.id]='rgb(72,72,72)';}cb(tint[r.id]);};
+  im.onerror=()=>cb(tint[r.id]='rgb(72,72,72)');im.src=cover(r);}
+function libHTML(){return `<h2 class="sm-lh">Discography</h2><div class="sm-ll" role="group" aria-label="Projects">`+REL.map((r,i)=>{const t=allTarget(r);
+  return `<button type="button" class="sm-item${i===sel?' on':''}" data-r="${i}" aria-pressed="${i===sel}" aria-controls="sm-sheet">
+    <span class="sm-it"><img src="${cover(r)}" alt="" decoding="async"></span><span class="sm-in"><b>${esc(r.title)}</b><span>${r.kind} • ${r.year}${t.soon?' • Soon':' • '+priceHTML(t.price)}</span></span><span class="sm-spk" aria-hidden="true">${I.spk}</span></button>`;}).join('')+`</div>`;}
 function sheetHTML(){const r=REL[sel],n=r.tracks.length,all=allTarget(r);
-  const allBtn=all.soon?`<span class="sm-all soon"><span>Full project</span><b>WAVs soon</b></span>`
-    :all.wait?`<span class="sm-all wait"><span>Buy the full project</span><b>${priceHTML(all.price)}</b></span>`
-    :`<a class="sm-all" href="${esc(all.href)}" target="_blank" rel="noopener" aria-label="Buy all ${n} songs of ${esc(r.title)} as WAVs for ${usd(fri.on?cut(all.price):all.price)}. Opens checkout in a new tab"><span>Buy the full project</span><b>${priceHTML(all.price)}</b></a>`;
-  const rows=r.tracks.map((s,i)=>{const t=target(r,r.sku+'-'+pad(i+1),!!s[3],MUSIC.song),nm=songName(s);
-    const buy=t.soon?`<span class="sm-b soon">WAV soon</span>`:t.wait?`<span class="sm-b wait"><span>Buy</span> ${priceHTML(t.price)}</span>`
-      :`<a class="sm-b" href="${esc(t.href)}" target="_blank" rel="noopener" aria-label="Buy ${esc(nm)} as a WAV for ${usd(fri.on?cut(t.price):t.price)}. Opens checkout in a new tab"><span>Buy</span> ${priceHTML(t.price)}</a>`;
-    return `<li class="sm-tr" data-i="${i}"><button type="button" class="sm-play" aria-pressed="false" aria-label="Play a 40-second preview of ${esc(nm)}"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6l7.6-4.8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 3.2h2.7v9.6H4.2zM9.1 3.2h2.7v9.6H9.1z"/></svg></button>
-      <span class="sm-n">${pad(i+1)}</span><span class="sm-t">${esc(s[0])}${s[2]?` <i>feat. ${esc(s[2])}</i>`:''}</span><span class="sm-d">${mmss(s[1])}</span>${buy}</li>`;}).join('');
-  return `<i class="sx-c tl" aria-hidden="true"></i><i class="sx-c tr" aria-hidden="true"></i><i class="sx-c bl" aria-hidden="true"></i><i class="sx-c br" aria-hidden="true"></i>
-  ${fri.on?`<div class="sm-fri"><span class="sm-seal" aria-hidden="true">金</span><p><b>Loner Friday.</b> Every WAV is ${off}% off today. The discount is already in the checkout link.</p></div>`:''}
-  <header class="sm-top"><img class="sm-art" src="${cover(r)}" alt="${esc(r.title)} cover art" width="140" height="140" decoding="async">
-    <div class="sm-id"><h2>${esc(r.title)}</h2><p class="sm-meta">${r.year}, ${n} songs, WAV</p><p class="sm-blurb">${esc(r.blurb)}</p></div>${allBtn}</header>
-  <ol class="sm-list" aria-label="Songs">${rows}</ol>
-  <footer class="sm-foot"><p>Studio-quality WAV files, the same masters you hear on streaming. Your download link shows up right after checkout and lands in your email. Prices in US$.</p>
-    ${fri.on?'':`<p><b>Loner Fridays:</b> on the first Friday of every month, every WAV is ${off}% off. The next one is ${fri.next}.</p>`}</footer>`;}
-function render(full){if(full){const had=shelf.contains(document.activeElement)&&document.activeElement.dataset.r;shelf.innerHTML=shelfHTML();if(had)shelf.querySelector(`[data-r="${had}"]`)?.focus({preventScroll:true});}
-  else shelf.querySelectorAll('.sm-rec').forEach((b,i)=>{b.classList.toggle('on',i===sel);b.setAttribute('aria-pressed',String(i===sel));});
-  sheet.innerHTML=sheetHTML();paintPlay();}
-shelf.addEventListener('click',e=>{const b=e.target.closest('.sm-rec');if(!b)return;sel=+b.dataset.r;render(false);});
-sheet.addEventListener('click',e=>{const b=e.target.closest('.sm-play');if(b)playSong(sel,+b.closest('.sm-tr').dataset.i);});
+  const buyAll=all.soon?`<span class="sm-buyall soon">Full project soon</span>`:all.wait?`<span class="sm-buyall wait">Buy full project <b>${priceHTML(all.price)}</b></span>`
+    :`<a class="sm-buyall" href="${esc(all.href)}" target="_blank" rel="noopener" aria-label="Buy all ${n} songs of ${esc(r.title)} as WAVs for ${paid(all.price)}. Opens checkout in a new tab">Buy full project <b>${priceHTML(all.price)}</b></a>`;
+  const rows=r.tracks.map((s,i)=>{const t=songTarget(r,i),nm=songName(s);
+    const buy=t.soon?`<span class="sm-b soon">Soon</span>`:t.wait?`<span class="sm-b wait">${priceHTML(t.price)}</span>`
+      :`<a class="sm-b" href="${esc(t.href)}" target="_blank" rel="noopener" aria-label="Buy ${esc(nm)} as a WAV for ${paid(t.price)}. Opens checkout in a new tab">${priceHTML(t.price)}</a>`;
+    return `<li class="sm-tr" data-i="${i}"><button type="button" class="sm-play" aria-label="Play a 40-second preview of ${esc(nm)}"><span class="sm-n">${i+1}</span>${I.play}${I.pause}${eq}</button>
+      <span class="sm-tt"><b>${esc(s[0])}</b><span>${esc(who(s))}</span></span><span class="sm-d">${mmss(s[1])}</span>${buy}</li>`;}).join('');
+  const when=new Date(r.date+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  return `${fri.on?`<div class="sm-fri"><span class="sm-seal" aria-hidden="true">金</span><p><b>Loner Friday.</b> Every WAV is ${off}% off today. The discount is already in the checkout link.</p></div>`:''}
+  <header class="sm-hero"><img class="sm-art" src="${cover(r)}" alt="${esc(r.title)} cover art" width="232" height="232" decoding="async">
+    <div class="sm-hd"><span class="sm-kind">${r.kind}</span><h2>${esc(r.title)}</h2><p class="sm-by"><b>jev.</b> • ${r.year} • ${n} songs, ${length(r)}</p></div></header>
+  <div class="sm-body"><div class="sm-act"><button type="button" class="sm-big" aria-label="Play ${esc(r.title)}">${I.play}${I.pause}</button>${buyAll}<span class="sm-fmt">WAV</span></div>
+    <div class="sm-th" aria-hidden="true"><span>#</span><span>Title</span><span class="sm-thd">${I.clock}</span><span class="sm-thp">Price</span></div>
+    <ol class="sm-list" aria-label="Songs">${rows}</ol>
+    <footer class="sm-foot"><p class="sm-date">${when}</p><p>${esc(r.blurb)}</p>
+      <p>Studio-quality WAV files. Your download link shows up right after checkout and lands in your email. Prices in US$.</p>
+      ${fri.on?'':`<p><b>Loner Fridays:</b> on the first Friday of every month, every WAV is ${off}% off. The next one is ${fri.next}.</p>`}
+      <p class="sm-p">℗ ${r.year} jev. / THELONERJEV LLC</p></footer></div>`;}
+function render(full){
+  if(full){const had=lib.contains(document.activeElement)&&document.activeElement.dataset.r;lib.innerHTML=libHTML();if(had)lib.querySelector(`[data-r="${had}"]`)?.focus({preventScroll:true});}
+  else lib.querySelectorAll('.sm-item').forEach((b,i)=>{b.classList.toggle('on',i===sel);b.setAttribute('aria-pressed',String(i===sel));});
+  const r=REL[sel];sheet.innerHTML=sheetHTML();sheet.style.setProperty('--tint',tint[r.id]||'rgb(72,72,72)');tintOf(r,c=>{if(REL[sel]===r)sheet.style.setProperty('--tint',c);});
+  paintPlay();}
+lib.addEventListener('click',e=>{const b=e.target.closest('.sm-item');if(!b)return;sel=+b.dataset.r;render(false);
+  if(!wideM.matches){const y=sheet.getBoundingClientRect().top;if(y>innerHeight*.7||y<0)sheet.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'start'});}});
+sheet.addEventListener('click',e=>{if(e.target.closest('a'))return;
+  if(e.target.closest('.sm-big')){if(now&&now.r===sel)toggle();else playSong(sel,0);return;}
+  const li=e.target.closest('.sm-tr');if(li)playSong(sel,+li.dataset.i);});
+const wideM=matchMedia('(min-width:1100px)');
 // previews: one at a time; when one ends the next song of that project plays
 const au=new Audio();au.preload='none';let now=null; // {r,i}: the preview that's loaded
-function playSong(ri,i){if(now&&now.r===ri&&now.i===i){if(au.paused){const p=au.play();if(p)p.catch(()=>{});}else au.pause();return;}
-  now={r:ri,i};sheet.querySelectorAll('.sm-tr').forEach(li=>li.style.removeProperty('--p'));
-  au.src='previews/'+REL[ri].id+'-'+pad(i+1)+'.mp3';const p=au.play();if(p)p.catch(()=>{});
+const toggle=()=>{if(au.paused){const p=au.play();if(p)p.catch(()=>{});}else au.pause();};
+function playSong(ri,i){if(i<0||i>=REL[ri].tracks.length)return;if(now&&now.r===ri&&now.i===i){toggle();return;}
+  now={r:ri,i};au.src='previews/'+REL[ri].id+'-'+pad(i+1)+'.mp3';const p=au.play();if(p)p.catch(()=>{});
   if('mediaSession' in navigator&&window.MediaMetadata)try{navigator.mediaSession.metadata=new MediaMetadata({title:songName(REL[ri].tracks[i])+' (preview)',artist:'jev.',album:REL[ri].title,artwork:[{src:new URL(cover(REL[ri]),location.href).href,type:'image/jpeg'}]});}catch(e){}
-  paintPlay();}
+  paintBar();paintPlay();}
 function paintPlay(){const on=!!now&&!au.paused;
-  shelf.querySelectorAll('.sm-rec').forEach((b,i)=>b.classList.toggle('spin',on&&now.r===i));
-  sheet.querySelectorAll('.sm-tr').forEach((li,i)=>{const me=!!now&&now.r===sel&&now.i===i,pl=me&&on,b=li.querySelector('.sm-play');
-    li.classList.toggle('cur',me);li.classList.toggle('playing',pl);b.setAttribute('aria-pressed',String(pl));
-    b.setAttribute('aria-label',(pl?'Pause the preview of ':'Play a 40-second preview of ')+songName(REL[sel].tracks[i]));});}
+  lib.querySelectorAll('.sm-item').forEach((b,i)=>b.classList.toggle('playing',!!now&&now.r===i&&on));
+  sheet.querySelectorAll('.sm-tr').forEach((li,i)=>{const me=!!now&&now.r===sel&&now.i===i,pl=me&&on;li.classList.toggle('cur',me);li.classList.toggle('playing',pl);
+    li.querySelector('.sm-play').setAttribute('aria-label',(pl?'Pause the preview of ':'Play a 40-second preview of ')+songName(REL[sel].tracks[i]));});
+  const big=sheet.querySelector('.sm-big');if(big){const pl=on&&now.r===sel;big.classList.toggle('playing',pl);big.setAttribute('aria-label',(pl?'Pause ':'Play ')+REL[sel].title);}
+  bar.classList.toggle('playing',on);const pp=bar.querySelector('.sm-pp');if(now)pp.setAttribute('aria-label',(on?'Pause the preview of ':'Play the preview of ')+songName(REL[now.r].tracks[now.i]));}
+// the now-playing bar
+function paintBar(){if(!now)return;const r=REL[now.r],s=r.tracks[now.i],t=songTarget(r,now.i);
+  bar.querySelector('.sm-bt').src=cover(r);bar.querySelector('.sm-bi b').textContent=s[0];bar.querySelector('.sm-bi span').textContent=who(s)+' • preview';
+  const b=bar.querySelector('.sm-bb');
+  if(t.href){b.outerHTML=`<a class="sm-bb" href="${esc(t.href)}" target="_blank" rel="noopener" aria-label="Buy ${esc(songName(s))} as a WAV for ${paid(t.price)}. Opens checkout in a new tab">Buy song <b>${priceHTML(t.price)}</b></a>`;}
+  else b.outerHTML=`<span class="sm-bb soon">${t.soon?'WAV soon':'Buy song <b>'+priceHTML(t.price)+'</b>'}</span>`;
+  bar.querySelector('.sm-bar-prog i').style.width='0%';bar.querySelector('.t0').textContent='0:00';bar.querySelector('.t1').textContent='0:40';showBar();}
+function showBar(){const on=!!now&&isOpen&&tab==='wavs';bar.hidden=!on;page.classList.toggle('bar-on',on);}
+bar.addEventListener('click',e=>{if(e.target.closest('a'))return;if(!now)return;
+  if(e.target.closest('.sm-pp'))toggle();else if(e.target.closest('.sm-prev'))(au.currentTime>3?(au.currentTime=0):playSong(now.r,now.i-1));
+  else if(e.target.closest('.sm-next'))playSong(now.r,now.i+1);});
+// tap or drag along the bar to jump around the preview
+const prog=bar.querySelector('.sm-bar-prog');
+const seek=e=>{if(!au.duration)return;const r=prog.getBoundingClientRect();au.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*au.duration;};
+prog.addEventListener('pointerdown',e=>{seek(e);prog.setPointerCapture(e.pointerId);});prog.addEventListener('pointermove',e=>{if(prog.hasPointerCapture(e.pointerId))seek(e);});
+prog.addEventListener('keydown',e=>{if(!au.duration)return;if(e.key==='ArrowRight'){au.currentTime=Math.min(au.duration,au.currentTime+5);e.preventDefault();}if(e.key==='ArrowLeft'){au.currentTime=Math.max(0,au.currentTime-5);e.preventDefault();}});
 au.addEventListener('play',paintPlay);au.addEventListener('pause',paintPlay);
-au.addEventListener('timeupdate',()=>{if(!now||now.r!==sel||!au.duration)return;const li=sheet.querySelector(`.sm-tr[data-i="${now.i}"]`);if(li)li.style.setProperty('--p',(au.currentTime/au.duration).toFixed(4));});
-au.addEventListener('ended',()=>{if(now&&now.i+1<REL[now.r].tracks.length)playSong(now.r,now.i+1);else{now=null;paintPlay();}});
-if('mediaSession' in navigator)try{navigator.mediaSession.setActionHandler('nexttrack',()=>{if(now&&now.i+1<REL[now.r].tracks.length)playSong(now.r,now.i+1);});
-  navigator.mediaSession.setActionHandler('previoustrack',()=>{if(now&&now.i>0)playSong(now.r,now.i-1);});}catch(e){}
+au.addEventListener('timeupdate',()=>{if(!au.duration)return;bar.querySelector('.sm-bar-prog i').style.width=(au.currentTime/au.duration*100).toFixed(2)+'%';
+  bar.querySelector('.t0').textContent=mmss(au.currentTime);bar.querySelector('.t1').textContent=mmss(au.duration);prog.setAttribute('aria-valuenow',String(Math.round(au.currentTime)));});
+au.addEventListener('ended',()=>{if(now&&now.i+1<REL[now.r].tracks.length)playSong(now.r,now.i+1);else{au.currentTime=0;paintPlay();}});
+if('mediaSession' in navigator)try{navigator.mediaSession.setActionHandler('nexttrack',()=>{if(now)playSong(now.r,now.i+1);});
+  navigator.mediaSession.setActionHandler('previoustrack',()=>{if(now)playSong(now.r,now.i-1);});}catch(e){}
 // the live store: which songs and projects are on sale (by SKU) and their prices
 function musicLive(products){
   if(!products){store='off';render(true);return;}
-  products.forEach(p=>{const r=REL.find(x=>x.id+'-wav'===p.handle);if(!r)return;
-    (p.variants||[]).forEach(v=>{if(v.sku)live[v.sku]=v;});});
-  store='ok';render(true);}
-// Merch / WAVs: the address follows the tab, so thelonerjev.com/wavs opens the catalog straight away
-function setTab(t,quiet){tab=t==='wavs'?'wavs':'merch';page.classList.toggle('wavs',tab==='wavs');
-  page.querySelectorAll('.sx-sub button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
+  products.forEach(p=>{const r=REL.find(x=>x.id+'-wav'===p.handle);if(!r)return;(p.variants||[]).forEach(v=>{if(v.sku)live[v.sku]=v;});});
+  store='ok';render(true);if(now)paintBar();}
+// Merch / WAVs: the switch slides; the address follows it, so thelonerjev.com/wavs opens the catalog straight away
+function setTab(t,quiet){tab=t==='wavs'?'wavs':'merch';page.classList.toggle('wavs',tab==='wavs');seg.dataset.on=tab;
+  seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
   if(tab!=='wavs'&&!au.paused)au.pause();
-  if(!isOpen)return;
+  showBar();if(!isOpen)return;
   if(!quiet){page.scrollTop=0;if(window.__docScroll)scrollTo(0,0);}
   if(tab==='merch')layout();play();
   const P=/(^|\.)thelonerjev\.com$|\.netlify\.app$/.test(location.hostname);
   if(window.siteRouter&&siteRouter.now()==='Shop')history.replaceState(history.state,'',P?(tab==='wavs'?'/wavs':'/shop'):(tab==='wavs'?'#/wavs':'#/shop'));}
-page.querySelector('.sx-sub').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab);});
-if(fri.on)page.querySelector('.sx-sub [data-tab="wavs"]').insertAdjacentHTML('beforeend',`<span class="sx-off" aria-label=", ${off}% off today">−${off}%</span>`);
+seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab);});
+if(fri.on)seg.querySelector('[data-tab="wavs"]').insertAdjacentHTML('beforeend',`<span class="sx-off" aria-label=", ${off}% off today">−${off}%</span>`);
+REL.forEach(r=>tintOf(r,()=>{}));
 render(true);
 // live prices and sold-out sizes from the Shopify store (only once the store is open to the public)
 (()=>{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
@@ -2418,7 +2571,7 @@ function label(el){if(el.classList.contains('sx-card'))return clean((el.querySel
   if(el.tagName==='CANVAS'){const tp=D.getElementById('sh-tip'),b=tp&&tp.classList.contains('on')&&tp.querySelector('b');return b?clean(b.textContent):'the map';}
   const a=el.getAttribute('aria-label')||el.dataset.label||el.getAttribute('title');if(a)return clean(a);
   const tx=clean(el.innerText||el.textContent);if(tx)return tx;const im=el.querySelector('img[alt]');return im?clean(im.alt):el.tagName.toLowerCase();}
-function kind(el,href){if(el.closest('.sm-play'))return 'preview';if(el.closest('.sm-b,.sm-all'))return 'wav';if(el.closest('.sx-menu,.menu-item,#menu'))return 'menu';if(el.closest('.sx-card'))return 'product';if(el.closest('.sh-row,#sh-map'))return 'show';
+function kind(el,href){if(el.closest('.sm-play,.sm-big,.sm-pp,.sm-prev,.sm-next,.sm-bar-prog'))return 'preview';if(el.closest('.sm-b,.sm-buyall,.sm-bb'))return 'wav';if(el.closest('.sx-menu,.menu-item,#menu'))return 'menu';if(el.closest('.sx-card'))return 'product';if(el.closest('.sh-row,#sh-map'))return 'show';
   if(el.closest('#welcome'))return 'welcome';if(href&&/^(mailto|tel):/i.test(href))return 'contact';if(href&&href.host&&href.host!==location.host)return 'out';return el.tagName==='A'?'link':'button';}
 // clicks on things that aren't buttons ("dead clicks") are kept too: they show what people expect to be clickable
 function dead(t){const im=t.closest('img[alt]');if(im&&im.alt)return clean(im.alt);const tx=t.children.length<3?clean(t.textContent):'';if(tx&&tx.length<=40)return tx;
