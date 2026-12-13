@@ -372,7 +372,7 @@ const $=s=>document.querySelector(s);
 const TOK='jev_hq_token';
 let token=null,range='7',data=null,timer=0,outTab='Store',hmDev='D',firstPaint=true;
 try{token=localStorage.getItem(TOK);}catch(e){}
-const PAGE={home:'Home',welcome:'Welcome screen',shop:'Shop',wavs:'WAVs',shows:'Shows',music:'Music',videos:'Videos',contact:'Contact'};
+const PAGE={home:'Home',welcome:'Welcome screen',shop:'Shop',wavs:'WAVs',vinyl:'Vinyl & CD',shows:'Shows',music:'Music',videos:'Videos',contact:'Contact'};
 const pageName=s=>PAGE[s]||s;
 
 // build elements with plain text only: visitor data is never treated as code
