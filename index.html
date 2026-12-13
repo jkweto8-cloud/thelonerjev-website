@@ -470,7 +470,7 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 .sx-stage{--g:clamp(16px,1.8vw,34px);--top:max(calc(env(safe-area-inset-top,0px) + 150px),34vh,calc(24vw - 2vh));--w:min(18vw,calc((100vh - var(--top) - 34px) / 2.14),400px);--h:calc(var(--w) * 16 / 9);
   position:absolute;left:0;right:0;top:var(--top);perspective:1500px;perspective-origin:50% 20%}
 /* wide screens: the cases stand on a 3D ring that turns a little with the mouse */
-.sx-row{position:relative;height:calc(var(--h) + var(--w) * .3);transform-style:preserve-3d;transform:translateZ(calc(var(--r,800px) * -1)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.sx-row{position:relative;height:calc(var(--h) + var(--w) * .3);transform-style:preserve-3d;transform:translateY(var(--lift,0px)) translateZ(calc(var(--r,800px) * -1)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 /* only the pieces take the mouse: in 3D the row itself can end up in front of them */
 .sx-wrap,.sx-stage,.sx-row{pointer-events:none}
 .sx-card,.sx-nav{pointer-events:auto}
@@ -518,17 +518,19 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 .sx-card.out .sx-panel video,.sx-card.out .sx-sway img{filter:grayscale(1) brightness(.6)}
 .sx-card.out .sx-price{color:#110E0D;letter-spacing:.22em;text-transform:uppercase}
 .sx-nav{display:none}
-/* wide screens with more than five pieces: the ring shows five (so none overlap); the arrows under it, scrolling, dragging and the arrow keys turn it */
+/* the 360° ring: pieces round the back show through faintly, without their labels (which would read back to front) */
+.sx-card.back .sx-lab{visibility:hidden}
+.sx-card.ghost{pointer-events:none}
+.sx-stage{touch-action:pan-y}
+.sx-wrap{-webkit-user-select:none;user-select:none}
+/* wide screens: arrows and a counter under the ring (scrolling, dragging and the arrow keys turn it too) */
 @media (min-width:1100px){
-  .sx-card.away{opacity:0;pointer-events:none}
-  .sx-row.spin .sx-card{transition:transform .75s cubic-bezier(.2,.8,.2,1),opacity .45s}
   .shop.many .sx-nav{display:flex;position:absolute;left:50%;bottom:clamp(12px,2.2vh,22px);transform:translateX(-50%);z-index:8;align-items:center;gap:18px;font-weight:700;font-size:11px;letter-spacing:.3em;color:rgba(255,255,255,.75)}
   .shop.many .sx-nav button{width:40px;height:40px;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(17,14,13,.35);color:#fff;font-size:17px;line-height:1;cursor:pointer;transition:background .2s,border-color .2s}
   .shop.many .sx-nav button:hover{background:rgba(17,14,13,.65);border-color:#fff}
   .shop.many .sx-nav button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   .shop.many .sx-nav b{color:#fff}
 }
-@media (min-width:1100px) and (prefers-reduced-motion: reduce){.sx-row.spin .sx-card{transition:opacity .3s}}
 
 /* opening the page */
 .shop.play .sx-card{animation:sxIn 1s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 80ms + .45s)}
@@ -548,7 +550,7 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
   .sx-name,.sx-price{font-size:clamp(10px,.8vw,13px)}
   /* hover = focus: the case holds still, turns to face you and steps forward; nothing follows the mouse */
   .sx-lift{transition:transform .7s cubic-bezier(.22,.9,.24,1),filter .5s}
-  .sx-card.on .sx-lift{transform:rotateY(calc((var(--a,0deg) + var(--ry,0deg)) * -1)) rotateX(calc(var(--rx,0deg) * -1)) translateX(var(--fx,0px)) translateY(calc(var(--w) * var(--fyk,-.12))) translateZ(130px)}
+  .sx-card.on .sx-lift{transform:rotateY(calc((var(--rel,0deg) + var(--sway,0deg)) * -1)) rotateX(calc(var(--rx,0deg) * -1)) translateX(var(--fx,0px)) translateY(calc(var(--w) * var(--fyk,-.12))) translateZ(130px)}
   /* the stepped-forward case only answers the mouse over its own spot, so it never blocks the case next to it */
   .sx-card.on .sx-lift{pointer-events:none}
   .sx-row.hov .sx-card:not(.on) .sx-lift{filter:brightness(.5) saturate(.75)}
@@ -572,12 +574,10 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
   .sx-menu .k{font-size:16px}
   .sx-wrap{padding-top:calc(env(safe-area-inset-top,0px) + clamp(76px,9vh,96px) + 172px);padding-bottom:40px}
   .sx-wrap,.sx-stage{--w:clamp(190px,min(60vw,calc((100vh - 400px) * .5)),330px);--h:calc(var(--w) * 16 / 9)}
-  .sx-stage{position:relative;left:auto;right:auto;top:auto;perspective:none}
+  .sx-stage{position:relative;left:auto;right:auto;top:auto;perspective:1000px;perspective-origin:50% 30%}
   .sx-stage,.sx-row{pointer-events:auto}
-  .sx-row{display:flex;height:auto;transform:none !important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
-    padding:26px calc(50% - var(--w) / 2) calc(var(--h) * .2);perspective:1000px;-webkit-overflow-scrolling:touch}
+  .sx-row{height:calc(var(--h) + var(--w) * .3);margin:26px 0 calc(var(--h) * .2)}
   .sx-row::-webkit-scrollbar{display:none}
-  .sx-card{position:relative;left:auto;top:auto;flex:0 0 var(--w);margin:0 calc(var(--w) * -.05);scroll-snap-align:center;transform:none;transition:transform .12s linear}
   .sx-card.on .sx-lift{transform:none}
   .sx-row.hov .sx-card:not(.on) .sx-lift{filter:none}
   .sx-name,.sx-price{font-size:11px}
@@ -1879,8 +1879,6 @@ const MUSIC={fridays:{code:'LONERFRIDAY',off:25},song:1,releases:[
 const ORDER=['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
 SHOP.products.forEach(p=>{p.list=Object.keys(p.sizes).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));p.avail={};p.list.forEach(s=>p.avail[s]=true);});
 const N=SHOP.products.length;
-const MID=Math.floor((N-1)/2);let rot=SHOP.products.some(q=>q.rec)?0:MID; // with records the ring starts on the first piece; otherwise on the middle one
-const dOf=i=>{let d=((i-rot)%N+N)%N;if(d>N-1-MID)d-=N;return d;}; // a piece's place on the ring: 0 is the middle, negative to the left
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const fmt=n=>SHOP.cur+Number(n).toFixed(2);
@@ -1979,53 +1977,70 @@ const sways=cards.map(c=>c.querySelector('.sx-sway')),amp=cards.map(()=>1);
 let cx=cards.map(()=>innerWidth/2);const where=()=>{cx=cards.map(c=>{const r=c.getBoundingClientRect();return r.left+r.width/2;});};
 function tick(t){if(reduce.matches)return;
   cards.forEach((c,i)=>{const w=scene.windAt(cx[i],t);amp[i]+=((c===foc?0:1)-amp[i])*.12;sways[i].style.setProperty('--sw',((-(w-.42)*2.6+Math.sin(t*1.25+i*1.7)*.7)*amp[i]).toFixed(2)+'deg');});
-  if(wide.matches&&!page.classList.contains('focus')){sx+=(mx-sx)*.05;sy+=(my-sy)*.05;row.style.setProperty('--ry',(sx*14).toFixed(2)+'deg');row.style.setProperty('--rx',(sy*-5).toFixed(2)+'deg');}
+  if(wide.matches&&!page.classList.contains('focus')){sx+=(mx-sx)*.05;sy+=(my-sy)*.05;sway=sx*14;row.style.setProperty('--rx',(TILT+sy*-4).toFixed(2)+'deg');apply();}
   else if(!wide.matches&&isOpen&&t-popT>3.8){popT=t;const c=cards[cur];if(c){c.classList.add('on');setTimeout(()=>{if(!c.matches(':hover'))c.classList.remove('on');},1900);}}
 }
 const scene=albumScene(page,{tick});
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;},{passive:true});
-// wide screens: the cases stand on a ring (R is its radius, so neighbours don't touch); small screens: each piece turns away as it leaves the middle
+// ===== the ring: every piece stands on one full circle that turns round and round, a 360° gallery with no end =====
+// pos is how far it has turned, in pieces (0: the first piece in front). Scrolling, dragging (a finger on phones), the arrows and the
+// arrow keys move goal; the ring glides there and settles with a piece in front. The pieces round the back show through faintly.
+const STEP=360/N,TILT=-7;let pos=0,goal=0,sway=0,lastFront=-1,raf2=0;
+const front=()=>((Math.round(pos)%N)+N)%N;
+const itemPx=()=>(cards[0].offsetWidth||200)*1.15;   // dragging this far moves the ring one piece
 function layout(){
-  if(wide.matches){const w=cards[0].offsetWidth||200,step=17,R=(w*1.12/2)/Math.sin(step*Math.PI/360);row.style.setProperty('--r',R.toFixed(1)+'px');
-    cards.forEach((c,i)=>{const d=dOf(i);c.style.transform='';c.style.zIndex='';c.classList.toggle('away',Math.abs(d)>2);c.style.setProperty('--a',(d*step).toFixed(2)+'deg');c.style.setProperty('--fx',(-d*w*.1).toFixed(1)+'px');c.style.setProperty('--fyk',Math.abs(d)>=2?'0':'-.12');});
-    kount.textContent=pad(rot+1);}
-  else{row.style.removeProperty('--r');kount.textContent=pad(cur+1);cards.forEach(c=>{c.classList.remove('away');c.style.removeProperty('--a');c.style.removeProperty('--fx');c.style.removeProperty('--fyk');});flow();}
-  where();
+  const w=cards[0].offsetWidth||200,R=(w*(wide.matches?1.22:1.12)/2)/Math.sin(STEP*Math.PI/360);row.style.setProperty('--r',R.toFixed(1)+'px');
+  row.style.setProperty('--rx',TILT+'deg');row.style.setProperty('--lift',(-R*Math.sin(-TILT*Math.PI/180)*.9).toFixed(1)+'px');   // the tilt lowers the front; lift it back
+  cards.forEach((c,i)=>{c.style.transform='';c.style.zIndex='';c.style.setProperty('--a',(i*STEP).toFixed(3)+'deg');});
+  apply(true);where();
 }
-function flow(){
-  if(wide.matches)return;const mid=row.scrollLeft+row.clientWidth/2;let best=0,bd=1e9;
-  cards.forEach((c,i)=>{const d=(c.offsetLeft+c.offsetWidth/2-mid)/c.offsetWidth,ad=Math.min(Math.abs(d),2.4),cd=Math.max(-1.5,Math.min(1.5,d));
-    c.style.transform=reduce.matches?'':`rotateY(${(-cd*32).toFixed(2)}deg) translateZ(${(-ad*110).toFixed(1)}px) scale(${(1-Math.min(ad,1.5)*.07).toFixed(3)})`;
-    c.style.zIndex=String(20-Math.round(ad*4));if(Math.abs(d)<bd){bd=Math.abs(d);best=i;}});
-  if(best!==cur){if(cards[cur])cards[cur].classList.remove('on');cur=best;kount.textContent=pad(cur+1);popT=scene.time()-1.6;play();}
-  where();
+function apply(force){
+  row.style.setProperty('--ry',(-pos*STEP+sway).toFixed(3)+'deg');row.style.setProperty('--sway',sway.toFixed(2)+'deg');
+  const w=cards[0].offsetWidth||200;
+  cards.forEach((c,i)=>{let rel=((i-pos)*STEP)%360;if(rel>180)rel-=360;if(rel<=-180)rel+=360;const ar=Math.abs(rel),d=rel/STEP;
+    c.style.setProperty('--rel',rel.toFixed(2)+'deg');c.style.setProperty('--fx',(-d*w*.1).toFixed(1)+'px');c.style.setProperty('--fyk',Math.abs(d)>=1.5?'0':'-.12');
+    const op=ar<=70?1:Math.max(.24,1-(ar-70)/55*.76);c.style.opacity=op>.999?'':op.toFixed(3);
+    c.classList.toggle('back',ar>92);c.classList.toggle('ghost',ar>75);c._vis=ar<100;});
+  const f=front();if(f!==lastFront||force){lastFront=f;cur=f;kount.textContent=pad(f+1);popT=scene.time()-1.6;play();}
 }
-let fq=0;row.addEventListener('scroll',()=>{if(!fq)fq=requestAnimationFrame(()=>{fq=0;flow();});},{passive:true});
-const go=k=>{k=Math.max(0,Math.min(N-1,k));const c=cards[k];row.scrollTo({left:c.offsetLeft+c.offsetWidth/2-row.clientWidth/2,behavior:reduce.matches?'auto':'smooth'});};
-// wide screens: the arrows turn the ring one piece; it goes round and round (the piece leaving one end comes back at the other)
-let spT=0;const spin=k=>{rot=((rot+k)%N+N)%N;row.classList.add('spin');layout();play();clearTimeout(spT);spT=setTimeout(()=>{row.classList.remove('spin');where();},800);};
+let rT=0;   // the glide is timed, not counted in frames, so it feels the same on a slow phone
+function ringLoop(now){raf2=0;const dt=Math.min(80,Math.max(1,now-(rT||now-16)));rT=now;
+  if(!dragging){const d=goal-pos;if(Math.abs(d)<.0008){pos=goal;rT=0;apply();where();if(!wide.matches)row.dispatchEvent(new Event('scroll'));return;}pos+=reduce.matches?d:d*(1-Math.exp(-dt/95));}
+  apply();raf2=requestAnimationFrame(ringLoop);}
+const kick=()=>{if(!raf2){rT=0;raf2=requestAnimationFrame(ringLoop);}};
+const unhover=()=>{if(!foc&&!row.classList.contains('hov'))return;cards.forEach(c=>c.classList.remove('on'));foc=null;row.classList.remove('hov');page.classList.remove('focus');};
+const stepBy=k=>{unhover();goal=Math.round(goal)+k;kick();};
+const ringOn=()=>isOpen&&tab==='merch';
 page.classList.toggle('many',N>5);
-const ringOn=()=>isOpen&&tab==='merch'&&wide.matches&&N>5;
-// scroll (mouse wheel or trackpad, up/down or sideways): one piece per flick, more if you keep scrolling
-let wLast=0,wAcc=0,wDone=0,wAt=0;
-page.addEventListener('wheel',e=>{if(!ringOn())return;e.preventDefault();const now=performance.now();
-  if(now-wLast>220){wAcc=0;wDone=0;}wLast=now;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;wAcc+=e.deltaMode===1?d*30:d;
-  const need=wDone?440:30;if(Math.abs(wAcc)>need&&now-wAt>(wDone?380:260)){spin(wAcc>0?1:-1);wAcc=0;wDone++;wAt=now;}},{passive:false});
-// drag the ring sideways with the mouse (a drag never opens a store)
-let dX=null,dragged=false;
-page.addEventListener('pointerdown',e=>{if(!ringOn()||e.pointerType!=='mouse'||e.button!==0||!e.target.closest('.sx-wrap'))return;dX=e.clientX;dragged=false;});
-addEventListener('pointermove',e=>{if(dX===null)return;const dx=e.clientX-dX;if(Math.abs(dx)>70){spin(dx<0?1:-1);dX=e.clientX;dragged=true;}});
-addEventListener('pointerup',()=>{dX=null;if(dragged)setTimeout(()=>{dragged=false;},60);});
+// scrolling (mouse wheel or trackpad, up/down or sideways) turns it smoothly; when you stop it settles on the next piece that way.
+// On narrower screens up/down scrolls the page as usual and only sideways scrolling turns the ring.
+let wIdle=0,wDir=0;
+page.addEventListener('wheel',e=>{if(!ringOn())return;const side=Math.abs(e.deltaX)>Math.abs(e.deltaY);if(!wide.matches&&!side)return;
+  e.preventDefault();unhover();const d=side?e.deltaX:e.deltaY,px=e.deltaMode===1?d*32:e.deltaMode===2?d*400:d;if(!px)return;
+  wDir=Math.sign(px);goal+=px/260;kick();clearTimeout(wIdle);
+  wIdle=setTimeout(()=>{goal=wDir>0?Math.ceil(goal-.15):Math.floor(goal+.15);kick();},140);},{passive:false});
+// dragging (mouse, or a finger on phones) turns it with your hand and throws it on with a flick; a drag never opens a store
+let dragging=false,dX=0,dPos=0,lastX=0,lastT=0,dv=0,dragged=false,pid=null;
+page.addEventListener('pointerdown',e=>{if(!ringOn()||e.button>0||e.target.closest('button,.sx-menu,.sx-seg,.sx-nav,.sx-credit,.sm,#s-home'))return;
+  const r=row.getBoundingClientRect();if(e.clientY<r.top-30||e.clientY>r.bottom+30)return;
+  dragging=true;pid=e.pointerId;dX=lastX=e.clientX;lastT=performance.now();dv=0;dragged=false;goal=pos;dPos=pos;});
+addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==pid)return;const dx=e.clientX-dX,now=performance.now();
+  dv=dv*.5+((e.clientX-lastX)/Math.max(8,now-lastT))*.5;lastX=e.clientX;lastT=now;
+  if(!dragged&&Math.abs(dx)>7){dragged=true;unhover();}
+  if(dragged){pos=goal=dPos-dx/itemPx();apply();}});
+const endDrag=e=>{if(!dragging||e.pointerId!==pid)return;dragging=false;
+  if(dragged){const fling=Math.max(-4,Math.min(4,-dv*180/itemPx()));goal=Math.round(pos+fling);kick();setTimeout(()=>{dragged=false;},80);}};
+addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 addEventListener('click',e=>{if(dragged&&e.target.closest&&e.target.closest('#shop')){e.preventDefault();e.stopImmediatePropagation();dragged=false;}},true);
 page.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.sx-card'))e.preventDefault();});
-// the arrow keys
+// the arrow keys and the ‹ › buttons
 addEventListener('keydown',e=>{if(!ringOn()||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||'')))return;
-  if(e.key==='ArrowRight'){e.preventDefault();spin(1);}else if(e.key==='ArrowLeft'){e.preventDefault();spin(-1);}});
-page.querySelector('#sx-prev').addEventListener('click',()=>wide.matches?spin(-1):go(cur-1));
-page.querySelector('#sx-next').addEventListener('click',()=>wide.matches?spin(1):go(cur+1));
+  if(e.key==='ArrowRight'){e.preventDefault();stepBy(1);}else if(e.key==='ArrowLeft'){e.preventDefault();stepBy(-1);}});
+page.querySelector('#sx-prev').addEventListener('click',()=>stepBy(-1));
+page.querySelector('#sx-next').addEventListener('click',()=>stepBy(1));
 // videos only load and play while the shop is open; on small screens only the piece in front plays
 function play(){cards.forEach((c,i)=>{const v=c.querySelector('video');if(!v)return;
-  const want=isOpen&&tab==='merch'&&!document.hidden&&!c.classList.contains('away')&&(reduce.matches?c.classList.contains('on'):(wide.matches||i===cur));
+  const want=isOpen&&tab==='merch'&&!document.hidden&&c._vis!==false&&(reduce.matches?c.classList.contains('on'):(wide.matches||i===cur));
   if(want){if(!v.getAttribute('src'))v.src=v.dataset.src;const pr=v.play();if(pr)pr.catch(()=>{});}else if(!v.paused)v.pause();});}
 document.addEventListener('visibilitychange',play);
 // hover: the piece pops up out of its video, the card leans toward the pointer
@@ -2178,7 +2193,7 @@ render(true);
     paintCards();});})();
 window.shopPage={open(){page.scrollTop=0;if(window.__docScroll)scrollTo(0,0);page.classList.remove('play');page.classList.add('on');isOpen=true;
     setTab(window.__shopTab||'merch',true);window.__shopTab='';
-    cur=-1;row.scrollLeft=0;layout();if(cur<0){cur=0;kount.textContent='01';}scene.start();void page.offsetWidth;page.classList.add('play');play();},
+    pos=goal=0;lastFront=-1;layout();scene.start();void page.offsetWidth;page.classList.add('play');play();},
   close(){isOpen=false;foc=null;scene.stop();if(!au.paused)au.pause();page.classList.remove('on','play','focus');cards.forEach(c=>c.classList.remove('on'));row.classList.remove('hov');play();}};
 })();
 </script>
