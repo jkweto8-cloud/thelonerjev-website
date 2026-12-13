@@ -41,7 +41,7 @@ async function pool(items, n, fn) { const out = new Array(items.length); let i =
 
 // ---------- what a click leads to ----------
 const CATS = [
-  ["Store", /myshopify\.com|shopify\.com|thelonerjev\.(store|shop)|printify|wixsite\.com/i],
+  ["Store", /myshopify\.com|shopify\.com|thelonerjev\.(store|shop)|printify|wixsite\.com|elasticstage\.com/i],
   ["Tickets", /bandsintown|ticketmaster|eventbrite|dice\.fm|seetickets|songkick|axs\.com|livenation|ra\.co|etix|showclix|universe\.com|ticketweb|eventim|fever|tixr/i],
   ["Streaming", /spotify|music\.apple|itunes\.apple|music\.youtube|soundcloud|tidal|deezer|music\.amazon|audiomack|bandcamp|boomplay|anghami|shazam/i],
   ["Socials", /instagram|tiktok|youtube\.com|youtu\.be|twitter|x\.com|facebook|threads|snapchat|discord|linkedin|twitch|reddit/i],

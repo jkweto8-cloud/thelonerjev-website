@@ -366,6 +366,10 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 .m-album:hover .m-cov{box-shadow:0 30px 60px -20px rgba(0,0,0,.85)}
 .m-album h4{margin:16px 0 6px;font-weight:700;font-size:clamp(20px,2.2vw,32px);line-height:.95;letter-spacing:-.03em;text-transform:uppercase}
 .m-album .yr{font-size:11px;font-weight:700;letter-spacing:.3em;color:rgba(255,255,255,.6)}
+.m-phys{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:8px 12px 8px 14px;border-radius:2px;background:#EDE6D8;color:#110E0D !important;font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;transition:background .2s,transform .2s}
+.m-phys:hover{background:#fff;transform:translateY(-1px)}
+.m-phys:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.m-phys svg{width:11px;height:11px;fill:currentColor}
 /* playlists */
 .m-pl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:34px}
 .m-pl a{position:relative;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:1;padding:20px;overflow:hidden;background:#4a0405;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
@@ -503,9 +507,13 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 .sx-sway img{display:block;width:100%;height:auto}
 .sx-card.on .sx-piece{width:132%;top:calc(var(--h) * .5 - var(--w) * .5)}
 .sx-card.nv.on .sx-piece{width:114%;top:calc(var(--h) * .5 - var(--w) * .5)}
+/* the records: a tall shot (the record pulled up out of its sleeve, or the CD out of its case) that fills the case under its label */
+.sx-card.nv.rec .sx-piece{--t:max(calc(var(--w) * .31),var(--lab,0px));top:var(--t);width:min(100%,calc((var(--h) - var(--t) + var(--w) * .06) / var(--ar,1.4)))}
+.sx-card.nv.rec.on .sx-piece{--t:max(calc(var(--w) * .29),var(--lab,0px));width:min(106%,calc((var(--h) - var(--t) + var(--w) * .1) / var(--ar,1.4)))}
 /* the label: solid colour text, title in Loner Red and price in Ink (jev. Brand Book colours) */
 .sx-lab{position:absolute;z-index:3;top:13px;left:30px;right:12px;display:grid;gap:3px;text-shadow:none}
 .sx-name{font-weight:700;font-size:clamp(9px,.72vw,11px);line-height:1.3;letter-spacing:.16em;text-transform:uppercase;color:#A50E16}
+.sx-tag{justify-self:start;margin:0 0 3px;padding:4px 7px 3px;border-radius:2px;background:#A50E16;color:#EDE6D8;font-weight:700;font-size:clamp(8px,.6vw,10px);line-height:1;letter-spacing:.2em;text-transform:uppercase}
 .sx-price{font-weight:700;font-size:clamp(9px,.72vw,11px);letter-spacing:.12em;color:#110E0D;font-variant-numeric:tabular-nums}
 /* the artwork credit */
 .sx-credit{position:fixed;z-index:8;left:clamp(16px,3vw,44px);bottom:clamp(14px,2.4vh,24px);margin:0;font-weight:700;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.66);text-shadow:0 1px 8px rgba(0,0,0,.6);pointer-events:auto}
@@ -513,6 +521,17 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 .sx-card.out .sx-panel video,.sx-card.out .sx-sway img{filter:grayscale(1) brightness(.6)}
 .sx-card.out .sx-price{color:#110E0D;letter-spacing:.22em;text-transform:uppercase}
 .sx-nav{display:none}
+/* wide screens with more than seven pieces: the ring shows seven, and arrows under it turn it */
+@media (min-width:1100px){
+  .sx-card.away{opacity:0;pointer-events:none}
+  .sx-row.spin .sx-card{transition:transform .75s cubic-bezier(.2,.8,.2,1),opacity .45s}
+  .shop.many .sx-nav{display:flex;position:absolute;left:50%;bottom:clamp(12px,2.2vh,22px);transform:translateX(-50%);z-index:8;align-items:center;gap:18px;font-weight:700;font-size:11px;letter-spacing:.3em;color:rgba(255,255,255,.75)}
+  .shop.many .sx-nav button{width:40px;height:40px;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(17,14,13,.35);color:#fff;font-size:17px;line-height:1;cursor:pointer;transition:background .2s,border-color .2s}
+  .shop.many .sx-nav button:hover{background:rgba(17,14,13,.65);border-color:#fff}
+  .shop.many .sx-nav button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .shop.many .sx-nav b{color:#fff}
+}
+@media (min-width:1100px) and (prefers-reduced-motion: reduce){.sx-row.spin .sx-card{transition:opacity .3s}}
 
 /* opening the page */
 .shop.play .sx-card{animation:sxIn 1s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 80ms + .45s)}
@@ -811,6 +830,7 @@ a.sm-bb:hover{transform:scale(1.04);background:#fff}
   .sm-eq i{animation:none;height:70%}
   .sm-bar{animation:none}
 }
+
 /* ================= SHOWS PAGE ================= */
 .sh-wrap{padding-top:0}
 .sh-map{position:relative;height:clamp(380px,66vh,700px);margin:0;overflow:hidden;background:radial-gradient(ellipse 70% 80% at 50% 45%,#7a090b 0%,#680607 70%)}
@@ -1655,10 +1675,10 @@ const MUSIC={
     {title:'LONERWRLD, vol 2',type:'album',date:'2025-09-30',url:A+'lonerwrld-vol-2/1840751754',img:'c8'},
     {title:'LONERWRLD, vol 1',type:'album',date:'2023-09-22',url:'https://music.apple.com/ca/artist/jev/1490044365',img:'c5'},
     {title:'Simple Days',type:'feature',with:'Pale Jay & jev.',date:'2024-10-01',url:A+'simple-days-single/1770354139',img:'c2'},
-    {title:'When Angels Cry',type:'album',date:'2024-06-01',url:A+'when-angels-cry/1750399499',img:'c4'},
+    {title:'When Angels Cry',type:'album',date:'2024-06-01',url:A+'when-angels-cry/1750399499',img:'c4',phys:'https://elasticstage.com/thelonerjev/releases/when-angels-cry-album'},
     {title:"AIN'T GOOD ENOUGH",type:'feature',with:'TANIA feat. jev.',date:'2023-08-01',url:A+'aint-good-enough-feat-jev-single/1699146963',img:'c7'},
     {title:'The Matrix',type:'feature',with:'MMW feat. jev. & Second Wizards',date:'2023-06-01',url:A+'the-matrix-feat-jev-second-wizards-single/1691034299',img:'c6'},
-    {title:'The Color Grey.',type:'album',date:'2022-12-20',url:A+'the-color-grey/1664985310',img:'c2'}],
+    {title:'The Color Grey.',type:'album',date:'2022-12-20',url:A+'the-color-grey/1664985310',img:'c2',phys:'https://elasticstage.com/thelonerjev/releases/the-color-grey-album'}],
   popular:[
     ["Where's the Confetti?",'The Color Grey.',2022,A+'wheres-the-confetti/1664985310?i=1664985312','c2'],
     ['Alice.','When Angels Cry',2024,A+'alice/1750399499?i=1750399504','c4'],
@@ -1736,7 +1756,7 @@ page.innerHTML=`<div class="m-grain" aria-hidden="true"></div>
 </section>
 <section class="m-sec" aria-label="Albums">
   <div class="m-label m-rv">${STAR}<b>Albums</b></div>
-  <div class="m-albums">${rel.filter(r=>r.type==='album').map(r=>`<a class="m-album m-rv"${ext(r.url)} data-listen="${esc(r.title)}" data-cover="${esc(r.title)}"><div class="m-pack">${disc(r.title,'vinyl')}<div class="m-cov">${cover(r.title)}<div class="sh"></div></div></div><h4>${esc(r.title)}</h4><span class="yr">${yr(r.date)}</span></a>`).join('')}</div>
+  <div class="m-albums">${rel.filter(r=>r.type==='album').map(r=>`<div class="m-alw"><a class="m-album m-rv"${ext(r.url)} data-listen="${esc(r.title)}" data-cover="${esc(r.title)}"><div class="m-pack">${disc(r.title,'vinyl')}<div class="m-cov">${cover(r.title)}<div class="sh"></div></div></div><h4>${esc(r.title)}</h4><span class="yr">${yr(r.date)}</span></a>${r.phys?`<a class="m-phys" href="${esc(r.phys)}" target="_blank" rel="noopener" aria-label="Buy ${esc(r.title)} on vinyl or CD on elasticStage. Opens in a new tab">Vinyl &amp; CD<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8h-1.6V5.7l-6.8 6.8-1.1-1.1 6.8-6.8H5z"/></svg></a>`:''}</div>`).join('')}</div>
 </section>
 <section class="m-sec" aria-label="Playlists">
   <div class="m-label m-rv">${STAR}<b>Playlists</b></div>
@@ -1814,6 +1834,17 @@ pageMenu.bind(page,'Music');
 const STORE='https://rgy88y-1y.myshopify.com'; // Shopify keeps this address working even after a custom domain is added
 const SHOP={
   products:[
+    // jev.'s vinyl and CDs, one card per format: pressed to order and sold on elasticStage, so each card opens that release's
+    // elasticStage page (where the format is picked). rec: 'vinyl' or 'cd'; they lead the list (first on phones, and on wide
+    // screens the ring starts in the middle with the first one). ar: the shot's height / width. Prices (US$, US shipping) are typed in here.
+    {ext:'https://elasticstage.com/thelonerjev/releases/when-angels-cry-album',store:'elasticStage',rec:'vinyl',name:'when angels cry.',ar:1.485,
+     imgs:['vinyl-when-angels-cry.webp'],sizes:{Vinyl:[0,38.9]}},
+    {ext:'https://elasticstage.com/thelonerjev/releases/the-color-grey-album',store:'elasticStage',rec:'vinyl',name:'the color grey.',ar:1.485,
+     imgs:['vinyl-the-color-grey.webp'],sizes:{Vinyl:[0,38.9]}},
+    {ext:'https://elasticstage.com/thelonerjev/releases/when-angels-cry-album',store:'elasticStage',rec:'cd',name:'when angels cry.',ar:1.319,
+     imgs:['cd-when-angels-cry.webp'],sizes:{CD:[0,15.9]}},
+    {ext:'https://elasticstage.com/thelonerjev/releases/the-color-grey-album',store:'elasticStage',rec:'cd',name:'the color grey.',ar:1.319,
+     imgs:['cd-the-color-grey.webp'],sizes:{CD:[0,15.9]}},
     {handle:'unisex-boxy-drop-shoulder-crop-t-shirt',name:'ronin crop tee',vid:'ronin-crop-tee',
      imgs:['ronin-crop-tee-front-2.webp','ronin-crop-tee-back-2.webp'],
      sizes:{S:[48146490622036,25],M:[48146490654804,25],L:[48146490687572,25],XL:[48146490720340,25],'2XL':[48146490753108,25]}},
@@ -1850,6 +1881,8 @@ const MUSIC={fridays:{code:'LONERFRIDAY',off:25},song:1,releases:[
 const ORDER=['XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
 SHOP.products.forEach(p=>{p.list=Object.keys(p.sizes).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));p.avail={};p.list.forEach(s=>p.avail[s]=true);});
 const N=SHOP.products.length;
+const MID=Math.floor((N-1)/2);let rot=SHOP.products.some(q=>q.rec)?0:MID; // with records the ring starts on the first piece; otherwise on the middle one
+const dOf=i=>{let d=((i-rot)%N+N)%N;if(d>N-1-MID)d-=N;return d;}; // a piece's place on the ring: 0 is the middle, negative to the left
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const fmt=n=>SHOP.cur+Number(n).toFixed(2);
@@ -1908,8 +1941,8 @@ function albumScene(host,opts){opts=opts||{};
 const page=document.getElementById('shop');
 // the same pages as the site menu (the ones that open a page, not the drop-down lists)
 const pages=[...document.querySelectorAll('.menu-item')].filter(m=>!m.dataset.toggle&&!m.classList.contains('locked'));
-const card=(p,i)=>`<a class="sx-card${p.vid?'':' nv'}" style="--i:${i}" data-i="${i}" href="${link(p)}" target="_blank" rel="noopener">
-  <div class="sx-lift"><div class="sx-panel">${p.vid?`<video muted loop playsinline preload="none" poster="${p.vid}.webp" data-src="${p.vid}.mp4" aria-hidden="true"></video>`:''}<div class="sx-sweep"></div><div class="sx-glare"></div><i class="sx-c tl"></i><i class="sx-c tr"></i><i class="sx-c bl"></i><i class="sx-c br"></i><div class="sx-lab"><span class="sx-name">${esc(p.name)}</span><span class="sx-price"></span></div></div>
+const card=(p,i)=>`<a class="sx-card${p.vid?'':' nv'}${p.rec?' rec':''}" style="--i:${i}${p.ar?';--ar:'+p.ar:''}" data-i="${i}" href="${link(p)}" target="_blank" rel="noopener">
+  <div class="sx-lift"><div class="sx-panel">${p.vid?`<video muted loop playsinline preload="none" poster="${p.vid}.webp" data-src="${p.vid}.mp4" aria-hidden="true"></video>`:''}<div class="sx-sweep"></div><div class="sx-glare"></div><i class="sx-c tl"></i><i class="sx-c tr"></i><i class="sx-c bl"></i><i class="sx-c br"></i><div class="sx-lab">${p.rec?`<span class="sx-tag">${p.rec==='cd'?'CD':'12″ Vinyl'}</span>`:''}<span class="sx-name">${esc(p.name)}</span><span class="sx-price"></span></div></div>
     <div class="sx-piece"><div class="sx-sway"><img src="${p.imgs[0]}" alt="" decoding="async"></div></div></div></a>`;
 page.innerHTML=`<div class="m-grain" aria-hidden="true"></div>
 <button class="m-home" id="s-home" aria-label="Back to home"><img src="logo.png" alt="jev."></button>
@@ -1938,7 +1971,7 @@ page.querySelector('.sx-menu').addEventListener('click',e=>{const a=e.target.clo
   window.birdFlood&&birdFlood.swap(a.dataset.label);});
 // card prices and sold-out marks, redrawn whenever the live store data arrives
 function paintCards(){cards.forEach(c=>{const p=SHOP.products[+c.dataset.i],out=soldOut(p),pr=out?'Sold out':priceLabel(p);c.classList.toggle('out',out);
-  c.querySelector('.sx-price').textContent=pr;c.setAttribute('aria-label',`${p.name}, ${pr}. Opens the store in a new tab`);});}
+  c.querySelector('.sx-price').textContent=pr;c.setAttribute('aria-label',`${p.name}${p.rec?(p.rec==='cd'?' on CD':' on 12-inch vinyl'):''}, ${pr}. Opens ${p.store||'the store'} in a new tab`);});}
 paintCards();
 
 const wide=matchMedia('(min-width:1100px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1954,10 +1987,14 @@ function tick(t){if(reduce.matches)return;
 const scene=albumScene(page,{tick});
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;},{passive:true});
 // wide screens: the cases stand on a ring (R is its radius, so neighbours don't touch); small screens: each piece turns away as it leaves the middle
+function fitRec(){cards.forEach(c=>{if(!c.classList.contains('rec'))return;const l=c.querySelector('.sx-lab');c.style.setProperty('--lab',(l.offsetTop+l.offsetHeight+6)+'px');});}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(isOpen)fitRec();});
 function layout(){
+  fitRec();
   if(wide.matches){const w=cards[0].offsetWidth||200,step=17,R=(w*1.12/2)/Math.sin(step*Math.PI/360);row.style.setProperty('--r',R.toFixed(1)+'px');
-    cards.forEach((c,i)=>{c.style.transform='';c.style.zIndex='';c.style.setProperty('--a',((i-(N-1)/2)*step).toFixed(2)+'deg');const d=i-(N-1)/2;c.style.setProperty('--fx',(-d*w*.1).toFixed(1)+'px');c.style.setProperty('--fyk',Math.abs(d)>=2?'0':'-.12');});}
-  else{row.style.removeProperty('--r');cards.forEach(c=>{c.style.removeProperty('--a');c.style.removeProperty('--fx');c.style.removeProperty('--fyk');});flow();}
+    cards.forEach((c,i)=>{const d=dOf(i);c.style.transform='';c.style.zIndex='';c.classList.toggle('away',Math.abs(d)>3);c.style.setProperty('--a',(d*step).toFixed(2)+'deg');c.style.setProperty('--fx',(-d*w*.1).toFixed(1)+'px');c.style.setProperty('--fyk',Math.abs(d)>=2?'0':'-.12');});
+    kount.textContent=pad(rot+1);}
+  else{row.style.removeProperty('--r');kount.textContent=pad(cur+1);cards.forEach(c=>{c.classList.remove('away');c.style.removeProperty('--a');c.style.removeProperty('--fx');c.style.removeProperty('--fyk');});flow();}
   where();
 }
 function flow(){
@@ -1970,8 +2007,11 @@ function flow(){
 }
 let fq=0;row.addEventListener('scroll',()=>{if(!fq)fq=requestAnimationFrame(()=>{fq=0;flow();});},{passive:true});
 const go=k=>{k=Math.max(0,Math.min(N-1,k));const c=cards[k];row.scrollTo({left:c.offsetLeft+c.offsetWidth/2-row.clientWidth/2,behavior:reduce.matches?'auto':'smooth'});};
-page.querySelector('#sx-prev').addEventListener('click',()=>go(cur-1));
-page.querySelector('#sx-next').addEventListener('click',()=>go(cur+1));
+// wide screens: the arrows turn the ring one piece; it goes round and round (the piece leaving one end comes back at the other)
+let spT=0;const spin=k=>{rot=((rot+k)%N+N)%N;row.classList.add('spin');layout();clearTimeout(spT);spT=setTimeout(()=>{row.classList.remove('spin');where();},800);};
+page.classList.toggle('many',N>7);
+page.querySelector('#sx-prev').addEventListener('click',()=>wide.matches?spin(-1):go(cur-1));
+page.querySelector('#sx-next').addEventListener('click',()=>wide.matches?spin(1):go(cur+1));
 // videos only load and play while the shop is open; on small screens only the piece in front plays
 function play(){cards.forEach((c,i)=>{const v=c.querySelector('video');if(!v)return;
   const want=isOpen&&tab==='merch'&&!document.hidden&&(reduce.matches?c.classList.contains('on'):(wide.matches||i===cur));
@@ -2446,7 +2486,7 @@ addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaul
 const SLUG={Music:'music',Shop:'shop',Shows:'shows',Videos:'videos',Contact:'contact'};
 const LABEL=Object.fromEntries(Object.entries(SLUG).map(([l,s])=>[s,l]));
 const PATHS=/(^|\.)thelonerjev\.com$|\.netlify\.app$/.test(location.hostname);
-const slugNow=()=>{const raw=PATHS?location.pathname:location.hash.replace(/^#/,'');const s=raw.replace(/^\/+|\/+$/g,'').toLowerCase();if(s==='wavs'){window.__shopTab='wavs';return 'shop';}return LABEL[s]?s:'';};
+const slugNow=()=>{const raw=PATHS?location.pathname:location.hash.replace(/^#/,'');const s=raw.replace(/^\/+|\/+$/g,'').toLowerCase();if(s==='wavs'){window.__shopTab='wavs';return 'shop';}if(s==='vinyl'){window.__shopTab='merch';return 'shop';}return LABEL[s]?s:'';};
 const urlFor=s=>PATHS?'/'+s:(s?'#/'+s:location.pathname+location.search);
 let current='',silent=false;
 window.siteRouter={
