@@ -507,9 +507,6 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 .sx-sway img{display:block;width:100%;height:auto}
 .sx-card.on .sx-piece{width:132%;top:calc(var(--h) * .5 - var(--w) * .5)}
 .sx-card.nv.on .sx-piece{width:114%;top:calc(var(--h) * .5 - var(--w) * .5)}
-/* the records: a tall shot (the record pulled up out of its sleeve, or the CD out of its case) that fills the case under its label */
-.sx-card.nv.rec .sx-piece{--t:max(calc(var(--w) * .31),var(--lab,0px));top:var(--t);width:min(100%,calc((var(--h) - var(--t) + var(--w) * .06) / var(--ar,1.4)))}
-.sx-card.nv.rec.on .sx-piece{--t:max(calc(var(--w) * .29),var(--lab,0px));width:min(106%,calc((var(--h) - var(--t) + var(--w) * .1) / var(--ar,1.4)))}
 /* the label: solid colour text, title in Loner Red and price in Ink (jev. Brand Book colours) */
 .sx-lab{position:absolute;z-index:3;top:13px;left:30px;right:12px;display:grid;gap:3px;text-shadow:none}
 .sx-name{font-weight:700;font-size:clamp(9px,.72vw,11px);line-height:1.3;letter-spacing:.16em;text-transform:uppercase;color:#A50E16}
@@ -521,7 +518,7 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 .sx-card.out .sx-panel video,.sx-card.out .sx-sway img{filter:grayscale(1) brightness(.6)}
 .sx-card.out .sx-price{color:#110E0D;letter-spacing:.22em;text-transform:uppercase}
 .sx-nav{display:none}
-/* wide screens with more than seven pieces: the ring shows seven, and arrows under it turn it */
+/* wide screens with more than five pieces: the ring shows five (so none overlap); the arrows under it, scrolling, dragging and the arrow keys turn it */
 @media (min-width:1100px){
   .sx-card.away{opacity:0;pointer-events:none}
   .sx-row.spin .sx-card{transition:transform .75s cubic-bezier(.2,.8,.2,1),opacity .45s}
@@ -1836,15 +1833,16 @@ const SHOP={
   products:[
     // jev.'s vinyl and CDs, one card per format: pressed to order and sold on elasticStage, so each card opens that release's
     // elasticStage page (where the format is picked). rec: 'vinyl' or 'cd'; they lead the list (first on phones, and on wide
-    // screens the ring starts in the middle with the first one). ar: the shot's height / width. ?v=: raise it whenever a shot is replaced, so browsers (which keep images a week) fetch the new one. Prices (US$, US shipping) are typed in here.
-    {ext:'https://elasticstage.com/thelonerjev/releases/when-angels-cry-album',store:'elasticStage',rec:'vinyl',name:'when angels cry.',ar:1.485,
-     imgs:['vinyl-when-angels-cry.webp?v=3'],sizes:{Vinyl:[0,38.9]}},
-    {ext:'https://elasticstage.com/thelonerjev/releases/the-color-grey-album',store:'elasticStage',rec:'vinyl',name:'the color grey.',ar:1.485,
-     imgs:['vinyl-the-color-grey.webp?v=3'],sizes:{Vinyl:[0,38.9]}},
-    {ext:'https://elasticstage.com/thelonerjev/releases/when-angels-cry-album',store:'elasticStage',rec:'cd',name:'when angels cry.',ar:1.382,
-     imgs:['cd-when-angels-cry.webp?v=3'],sizes:{CD:[0,15.9]}},
-    {ext:'https://elasticstage.com/thelonerjev/releases/the-color-grey-album',store:'elasticStage',rec:'cd',name:'the color grey.',ar:1.382,
-     imgs:['cd-the-color-grey.webp?v=3'],sizes:{CD:[0,15.9]}},
+    // screens the ring starts in the middle with the first one). Like the clothes, each has a video behind (vid: the disc
+    // spinning and flipping in 3D, rendered from jev.'s own disc art) and a picture in front. Prices (US$, US shipping) are typed in here.
+    {ext:'https://elasticstage.com/thelonerjev/releases/when-angels-cry-album',store:'elasticStage',rec:'vinyl',name:'when angels cry.',vid:'spin-vinyl-when-angels-cry',
+     imgs:['piece-vinyl-when-angels-cry.webp'],sizes:{Vinyl:[0,38.9]}},
+    {ext:'https://elasticstage.com/thelonerjev/releases/the-color-grey-album',store:'elasticStage',rec:'vinyl',name:'the color grey.',vid:'spin-vinyl-the-color-grey',
+     imgs:['piece-vinyl-the-color-grey.webp'],sizes:{Vinyl:[0,38.9]}},
+    {ext:'https://elasticstage.com/thelonerjev/releases/when-angels-cry-album',store:'elasticStage',rec:'cd',name:'when angels cry.',vid:'spin-cd-when-angels-cry',
+     imgs:['piece-cd-when-angels-cry.webp'],sizes:{CD:[0,15.9]}},
+    {ext:'https://elasticstage.com/thelonerjev/releases/the-color-grey-album',store:'elasticStage',rec:'cd',name:'the color grey.',vid:'spin-cd-the-color-grey',
+     imgs:['piece-cd-the-color-grey.webp'],sizes:{CD:[0,15.9]}},
     {handle:'unisex-boxy-drop-shoulder-crop-t-shirt',name:'ronin crop tee',vid:'ronin-crop-tee',
      imgs:['ronin-crop-tee-front-2.webp','ronin-crop-tee-back-2.webp'],
      sizes:{S:[48146490622036,25],M:[48146490654804,25],L:[48146490687572,25],XL:[48146490720340,25],'2XL':[48146490753108,25]}},
@@ -1941,7 +1939,7 @@ function albumScene(host,opts){opts=opts||{};
 const page=document.getElementById('shop');
 // the same pages as the site menu (the ones that open a page, not the drop-down lists)
 const pages=[...document.querySelectorAll('.menu-item')].filter(m=>!m.dataset.toggle&&!m.classList.contains('locked'));
-const card=(p,i)=>`<a class="sx-card${p.vid?'':' nv'}${p.rec?' rec':''}" style="--i:${i}${p.ar?';--ar:'+p.ar:''}" data-i="${i}" href="${link(p)}" target="_blank" rel="noopener">
+const card=(p,i)=>`<a class="sx-card${p.vid?'':' nv'}${p.rec?' rec':''}" style="--i:${i}" data-i="${i}" href="${link(p)}" target="_blank" rel="noopener">
   <div class="sx-lift"><div class="sx-panel">${p.vid?`<video muted loop playsinline preload="none" poster="${p.vid}.webp" data-src="${p.vid}.mp4" aria-hidden="true"></video>`:''}<div class="sx-sweep"></div><div class="sx-glare"></div><i class="sx-c tl"></i><i class="sx-c tr"></i><i class="sx-c bl"></i><i class="sx-c br"></i><div class="sx-lab">${p.rec?`<span class="sx-tag">${p.rec==='cd'?'CD':'12″ Vinyl'}</span>`:''}<span class="sx-name">${esc(p.name)}</span><span class="sx-price"></span></div></div>
     <div class="sx-piece"><div class="sx-sway"><img src="${p.imgs[0]}" alt="" decoding="async"></div></div></div></a>`;
 page.innerHTML=`<div class="m-grain" aria-hidden="true"></div>
@@ -1987,12 +1985,9 @@ function tick(t){if(reduce.matches)return;
 const scene=albumScene(page,{tick});
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;},{passive:true});
 // wide screens: the cases stand on a ring (R is its radius, so neighbours don't touch); small screens: each piece turns away as it leaves the middle
-function fitRec(){cards.forEach(c=>{if(!c.classList.contains('rec'))return;const l=c.querySelector('.sx-lab');c.style.setProperty('--lab',(l.offsetTop+l.offsetHeight+6)+'px');});}
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(isOpen)fitRec();});
 function layout(){
-  fitRec();
   if(wide.matches){const w=cards[0].offsetWidth||200,step=17,R=(w*1.12/2)/Math.sin(step*Math.PI/360);row.style.setProperty('--r',R.toFixed(1)+'px');
-    cards.forEach((c,i)=>{const d=dOf(i);c.style.transform='';c.style.zIndex='';c.classList.toggle('away',Math.abs(d)>3);c.style.setProperty('--a',(d*step).toFixed(2)+'deg');c.style.setProperty('--fx',(-d*w*.1).toFixed(1)+'px');c.style.setProperty('--fyk',Math.abs(d)>=2?'0':'-.12');});
+    cards.forEach((c,i)=>{const d=dOf(i);c.style.transform='';c.style.zIndex='';c.classList.toggle('away',Math.abs(d)>2);c.style.setProperty('--a',(d*step).toFixed(2)+'deg');c.style.setProperty('--fx',(-d*w*.1).toFixed(1)+'px');c.style.setProperty('--fyk',Math.abs(d)>=2?'0':'-.12');});
     kount.textContent=pad(rot+1);}
   else{row.style.removeProperty('--r');kount.textContent=pad(cur+1);cards.forEach(c=>{c.classList.remove('away');c.style.removeProperty('--a');c.style.removeProperty('--fx');c.style.removeProperty('--fyk');});flow();}
   where();
@@ -2008,13 +2003,29 @@ function flow(){
 let fq=0;row.addEventListener('scroll',()=>{if(!fq)fq=requestAnimationFrame(()=>{fq=0;flow();});},{passive:true});
 const go=k=>{k=Math.max(0,Math.min(N-1,k));const c=cards[k];row.scrollTo({left:c.offsetLeft+c.offsetWidth/2-row.clientWidth/2,behavior:reduce.matches?'auto':'smooth'});};
 // wide screens: the arrows turn the ring one piece; it goes round and round (the piece leaving one end comes back at the other)
-let spT=0;const spin=k=>{rot=((rot+k)%N+N)%N;row.classList.add('spin');layout();clearTimeout(spT);spT=setTimeout(()=>{row.classList.remove('spin');where();},800);};
-page.classList.toggle('many',N>7);
+let spT=0;const spin=k=>{rot=((rot+k)%N+N)%N;row.classList.add('spin');layout();play();clearTimeout(spT);spT=setTimeout(()=>{row.classList.remove('spin');where();},800);};
+page.classList.toggle('many',N>5);
+const ringOn=()=>isOpen&&tab==='merch'&&wide.matches&&N>5;
+// scroll (mouse wheel or trackpad, up/down or sideways): one piece per flick, more if you keep scrolling
+let wLast=0,wAcc=0,wDone=0,wAt=0;
+page.addEventListener('wheel',e=>{if(!ringOn())return;e.preventDefault();const now=performance.now();
+  if(now-wLast>220){wAcc=0;wDone=0;}wLast=now;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;wAcc+=e.deltaMode===1?d*30:d;
+  const need=wDone?440:30;if(Math.abs(wAcc)>need&&now-wAt>(wDone?380:260)){spin(wAcc>0?1:-1);wAcc=0;wDone++;wAt=now;}},{passive:false});
+// drag the ring sideways with the mouse (a drag never opens a store)
+let dX=null,dragged=false;
+page.addEventListener('pointerdown',e=>{if(!ringOn()||e.pointerType!=='mouse'||e.button!==0||!e.target.closest('.sx-wrap'))return;dX=e.clientX;dragged=false;});
+addEventListener('pointermove',e=>{if(dX===null)return;const dx=e.clientX-dX;if(Math.abs(dx)>70){spin(dx<0?1:-1);dX=e.clientX;dragged=true;}});
+addEventListener('pointerup',()=>{dX=null;if(dragged)setTimeout(()=>{dragged=false;},60);});
+addEventListener('click',e=>{if(dragged&&e.target.closest&&e.target.closest('#shop')){e.preventDefault();e.stopImmediatePropagation();dragged=false;}},true);
+page.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.sx-card'))e.preventDefault();});
+// the arrow keys
+addEventListener('keydown',e=>{if(!ringOn()||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||'')))return;
+  if(e.key==='ArrowRight'){e.preventDefault();spin(1);}else if(e.key==='ArrowLeft'){e.preventDefault();spin(-1);}});
 page.querySelector('#sx-prev').addEventListener('click',()=>wide.matches?spin(-1):go(cur-1));
 page.querySelector('#sx-next').addEventListener('click',()=>wide.matches?spin(1):go(cur+1));
 // videos only load and play while the shop is open; on small screens only the piece in front plays
 function play(){cards.forEach((c,i)=>{const v=c.querySelector('video');if(!v)return;
-  const want=isOpen&&tab==='merch'&&!document.hidden&&(reduce.matches?c.classList.contains('on'):(wide.matches||i===cur));
+  const want=isOpen&&tab==='merch'&&!document.hidden&&!c.classList.contains('away')&&(reduce.matches?c.classList.contains('on'):(wide.matches||i===cur));
   if(want){if(!v.getAttribute('src'))v.src=v.dataset.src;const pr=v.play();if(pr)pr.catch(()=>{});}else if(!v.paused)v.pause();});}
 document.addEventListener('visibilitychange',play);
 // hover: the piece pops up out of its video, the card leans toward the pointer
