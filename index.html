@@ -467,8 +467,8 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 
 /* the row of pieces */
 .sx-wrap{position:relative;z-index:4;min-height:100vh;min-height:100svh;overflow-x:hidden;overflow-x:clip}
-.sx-stage{--g:clamp(16px,1.8vw,34px);--top:max(calc(env(safe-area-inset-top,0px) + 150px),34vh,calc(24vw - 2vh));--w:min(18vw,calc((100vh - var(--top) - 34px) / 2.14),400px);--h:calc(var(--w) * 16 / 9);
-  position:absolute;left:0;right:0;top:var(--top);perspective:1500px;perspective-origin:50% 20%}
+.sx-wrap{--g:clamp(16px,1.8vw,34px);--top:max(calc(env(safe-area-inset-top,0px) + 150px),34vh,calc(24vw - 2vh));--w:min(18vw,calc((100vh - var(--top) - 34px) / 2.14),400px);--h:calc(var(--w) * 16 / 9);}
+.sx-stage{position:relative;perspective:1500px;perspective-origin:50% 20%}
 /* wide screens: the cases stand on a 3D ring that turns a little with the mouse */
 .sx-row{position:relative;height:calc(var(--h) + var(--w) * .3);transform-style:preserve-3d;transform:translateY(var(--lift,0px)) translateZ(calc(var(--r,800px) * -1)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 /* only the pieces take the mouse: in 3D the row itself can end up in front of them */
@@ -518,14 +518,19 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 .sx-card.out .sx-panel video,.sx-card.out .sx-sway img{filter:grayscale(1) brightness(.6)}
 .sx-card.out .sx-price{color:#110E0D;letter-spacing:.22em;text-transform:uppercase}
 .sx-nav{display:none}
+/* the two sections: Vinyl & CD on top, Merch under it, each titled like the menu */
+.sx-sec{position:relative}
+.sx-sec+.sx-sec{margin-top:clamp(56px,8vh,96px)}
+.sx-h{position:relative;z-index:5;margin:0 0 6px;text-align:center;font-weight:700;font-size:12px;line-height:24px;letter-spacing:.3em;text-transform:uppercase;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.6);pointer-events:none}
+.sx-h .k{font-size:16px;letter-spacing:0;margin-right:.75em;color:rgba(255,255,255,.6)}
 /* the 360° ring: pieces round the back show through faintly, without their labels (which would read back to front) */
 .sx-card.back .sx-lab{visibility:hidden}
 .sx-card.ghost{pointer-events:none}
 .sx-stage{touch-action:pan-y}
 .sx-wrap{-webkit-user-select:none;user-select:none}
-/* wide screens: arrows and a counter under the ring (scrolling, dragging and the arrow keys turn it too) */
+/* wide screens: arrows and a counter under each ring (sideways scrolling, dragging and the arrow keys turn it too) */
 @media (min-width:1100px){
-  .shop.many .sx-nav{display:flex;position:absolute;left:50%;bottom:clamp(12px,2.2vh,22px);transform:translateX(-50%);z-index:8;align-items:center;gap:18px;font-weight:700;font-size:11px;letter-spacing:.3em;color:rgba(255,255,255,.75)}
+  .shop.many .sx-nav{display:flex;position:relative;z-index:8;justify-content:center;margin-top:calc(var(--w) * -.06);align-items:center;gap:18px;font-weight:700;font-size:11px;letter-spacing:.3em;color:rgba(255,255,255,.75)}
   .shop.many .sx-nav button{width:40px;height:40px;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(17,14,13,.35);color:#fff;font-size:17px;line-height:1;cursor:pointer;transition:background .2s,border-color .2s}
   .shop.many .sx-nav button:hover{background:rgba(17,14,13,.65);border-color:#fff}
   .shop.many .sx-nav button:focus-visible{outline:2px solid #fff;outline-offset:3px}
@@ -544,8 +549,10 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 @media (min-width:1100px){
   .shop{--aw:max(100vw,calc(104vh * 1600 / 1494));--artT:max(calc(5vh - var(--aw) * .084),calc(102vh - var(--aw) * 1494 / 1600))}
   .sx-art{top:var(--artT)}
-  .sx-stage{--top:max(calc(var(--artT) + var(--aw) * .2195 + 8px),calc(clamp(16px,2.6vh,28px) + clamp(54px,5.2vw,80px) + 190px));
-    --w:min(20vw,calc((100vh - var(--top) - 12px) / 1.98),460px)}
+  .sx-wrap{padding-top:calc(var(--top) - 64px);padding-bottom:90px}
+  .sx-h{margin-bottom:40px}   /* room for a card stepping forward on hover */
+  .sx-wrap{--top:max(calc(var(--artT) + var(--aw) * .2195 + 8px),calc(clamp(16px,2.6vh,28px) + clamp(54px,5.2vw,80px) + 190px));
+    --w:min(20vw,calc((100vh - var(--top) - 56px) / 2.02),460px)}
   .sx-piece{top:calc(var(--h) - var(--w) * .55)}
   .sx-name,.sx-price{font-size:clamp(10px,.8vw,13px)}
   /* hover = focus: the case holds still, turns to face you and steps forward; nothing follows the mouse */
@@ -621,12 +628,10 @@ canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;cur
 
 /* the Merch / WAVs switch: a pill with a Bone thumb that slides to the chosen side */
 .sx-seg{position:absolute;z-index:9;top:calc(env(safe-area-inset-top,0px) + clamp(16px,2.6vh,28px) + clamp(54px,5.2vw,80px) / 2 - 23px);right:clamp(16px,3vw,44px);
-  display:grid;grid-template-columns:1fr 1fr 1fr;padding:4px;border-radius:999px;background:rgba(17,14,13,.58);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:rgba(17,14,13,.58);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
   box-shadow:inset 0 0 0 1px rgba(237,230,216,.2),0 12px 30px -14px rgba(0,0,0,.7)}
-.sx-thumb{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 3);border-radius:999px;background:#EDE6D8;box-shadow:0 2px 10px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-.sx-seg[data-on="vinyl"] .sx-thumb{transform:translateX(100%)}
-.sx-seg[data-on="wavs"] .sx-thumb{transform:translateX(200%)}
-.sx-short{display:none}
+.sx-thumb{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:#EDE6D8;box-shadow:0 2px 10px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sx-seg[data-on="wavs"] .sx-thumb{transform:translateX(100%)}
 .sx-seg button{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;margin:0;padding:0 20px;border:0;border-radius:999px;background:none;
   color:rgba(237,230,216,.8);font:700 14px/1 var(--hel,Helvetica,Arial,sans-serif);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .35s}
 .sx-seg button:hover{color:#fff}
@@ -767,8 +772,8 @@ a.sm-bb:hover{transform:scale(1.04);background:#fff}
    above the album page, and the bar shrinks to a mini player */
 @media (max-width:1099px){
   .sx-seg{left:50%;right:auto;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 24px)}
-  .sx-seg button{height:36px;padding:0 12px;gap:6px;font-size:13px}
-  .sx-seg svg{width:16px;height:16px}
+  .sx-seg button{height:36px;padding:0 15px;gap:7px;font-size:13px}
+  .sx-seg svg{width:17px;height:17px}
   .sm{display:block;padding:calc(env(safe-area-inset-top,0px) + clamp(76px,9vh,96px) + 172px) 0 calc(env(safe-area-inset-bottom,0px) + 100px)}
   .sm-lib{position:static;padding:0;border-radius:0;background:none}
   .sm-lh{margin:0 16px 10px;font-size:20px;text-shadow:0 1px 12px rgba(17,14,13,.8)}
@@ -815,21 +820,14 @@ a.sm-bb:hover{transform:scale(1.04);background:#fff}
 }
 @media (max-width:1099px) and (max-height:520px){
   .sx-seg{left:auto;right:86px;transform:none;top:calc(env(safe-area-inset-top,0px) + 18px)}
-  .sx-seg button{height:32px;padding:0 11px;font-size:12px}
+  .sx-seg button{height:32px;padding:0 13px;font-size:12px}
   .sx-seg svg{display:none}
-  .sx-long{display:none}.sx-short{display:inline}
-  .sx-head{right:282px}
+  .sx-head{right:240px}
   .sm{padding-top:calc(env(safe-area-inset-top,0px) + 98px)}
 }
 @media (max-width:359px){
   .sx-seg button{padding:0 11px}
   .sx-seg svg{display:none}
-}
-/* phones: the three tabs fit between the logo and the menu button: no icons, and Vinyl & CD reads Vinyl */
-@media (max-width:699px){
-  .sx-seg button{padding:0 13px}
-  .sx-seg svg{display:none}
-  .sx-long{display:none}.sx-short{display:inline}
 }
 @media (prefers-reduced-motion: reduce){
   .sx-thumb,.sm-big,.sm-buyall,.sm-bb,.sm-pp,.sm-hero{transition:none}
@@ -1957,15 +1955,16 @@ const card=(p,i,slot)=>`<a class="sx-card${p.vid?'':' nv'}${p.rec?' rec':''}" st
 page.innerHTML=`<div class="m-grain" aria-hidden="true"></div>
 <button class="m-home" id="s-home" aria-label="Back to home"><img src="logo.png" alt="jev."></button>
 <div class="sx-seg" data-on="merch" role="group" aria-label="What to shop"><span class="sx-thumb" aria-hidden="true"></span>
-  <button type="button" data-tab="merch" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 3.5 3.6 5.8 2 9.6l3 1.3V20.5h14V10.9l3-1.3-1.6-3.8-4.6-2.3c-.3 1.6-1.9 2.8-3.8 2.8S8.5 5.1 8.2 3.5Z"/></svg><span>Merch</span></button>
-  <button type="button" data-tab="vinyl" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M6.6 12a5.4 5.4 0 0 1 5.4-5.4"/><path d="M17.4 12a5.4 5.4 0 0 1-5.4 5.4"/></svg><span class="sx-long">Vinyl &amp; CD</span><span class="sx-short">Vinyl</span></button>
+  <button type="button" data-tab="merch" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12.5H6.2L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><span>Shop</span></button>
   <button type="button" data-tab="wavs" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6.5v11M12 3.5v17M16 7.5v9M20 10.5v3"/></svg><span>WAVs</span></button></div>
 <header class="sx-head">
   <h1 class="vh">Shop</h1>
   <nav class="sx-menu" aria-label="Pages">${pages.map(m=>`<a href="#" data-label="${esc(m.dataset.label)}"${m.dataset.label==='Shop'?' class="cur" aria-current="page"':''}><span class="k" aria-hidden="true">${esc(m.dataset.kanji)}</span><span class="l">${esc(m.dataset.label)}</span></a>`).join('')}</nav>
 </header>
-<section class="sx-wrap" aria-label="The pieces"><div class="sx-stage"><div class="sx-row" id="sx-row"></div></div>
-  <div class="sx-nav"><button type="button" id="sx-prev" aria-label="Previous piece">‹</button><span><b id="sx-k">01</b> / <span id="sx-n">${pad(N)}</span></span><button type="button" id="sx-next" aria-label="Next piece">›</button></div>
+<section class="sx-wrap" aria-label="The pieces">${[['vinyl','盤','Vinyl &amp; CD'],['merch','服','Merch']].map(([k,kj,t])=>`<section class="sx-sec" data-sec="${k}" aria-label="${t}">
+  <h2 class="sx-h"><span class="k" aria-hidden="true">${kj}</span>${t}</h2>
+  <div class="sx-stage"><div class="sx-row"></div></div>
+  <div class="sx-nav"><button type="button" class="sx-prev" aria-label="Previous piece">‹</button><span><b class="sx-k">01</b> / <span class="sx-n">01</span></span><button type="button" class="sx-next" aria-label="Next piece">›</button></div></section>`).join('')}
   <p class="sx-credit">Artwork by<b>Boosiexcardigan</b></p></section>
 <section class="sm" id="sm" aria-label="WAV downloads"><nav class="sm-lib" aria-label="Discography"></nav>
   <article class="sm-sheet" id="sm-sheet"></article><p class="sx-credit sm-credit">Artwork by<b>Boosiexcardigan</b></p>
@@ -1975,112 +1974,113 @@ page.innerHTML=`<div class="m-grain" aria-hidden="true"></div>
       <button type="button" class="sm-next" aria-label="Next song"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.1 2.6h1.6v10.8h-1.6zM3 2.6v10.8L10.4 8z"/></svg></button></div>
       <div class="sm-bp"><span class="t0">0:00</span><div class="sm-bar-prog" role="slider" tabindex="0" aria-label="Preview position" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><i></i></div><span class="t1">0:40</span></div></div>
     <span class="sm-bb soon"></span></div></section>`;
-const row=page.querySelector('#sx-row'),kount=page.querySelector('#sx-k'),ktot=page.querySelector('#sx-n');let cards=[];
 page.querySelector('#s-home').addEventListener('click',()=>document.getElementById('back').click());
 page.querySelector('.sx-menu').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
   if(a.dataset.label==='Shop'){page.scrollTop=0;if(window.__docScroll)scrollTo({top:0,behavior:'smooth'});return;}
   window.birdFlood&&birdFlood.swap(a.dataset.label);});
 // card prices and sold-out marks, redrawn whenever the live store data arrives
-function paintCards(){cards.forEach(c=>{const p=SHOP.products[+c.dataset.i],out=soldOut(p),pr=out?'Sold out':priceLabel(p);c.classList.toggle('out',out);
-  c.querySelector('.sx-price').textContent=pr;c.setAttribute('aria-label',`${p.name}${p.rec?(p.rec==='cd'?' on CD':' on 12-inch vinyl'):''}, ${pr}. Opens ${p.store||'the store'} in a new tab`);});}
-paintCards();
+function paintCards(){RINGS.forEach(g=>g.cards.forEach(c=>{const p=SHOP.products[+c.dataset.i],out=soldOut(p),pr=out?'Sold out':priceLabel(p);c.classList.toggle('out',out);
+  c.querySelector('.sx-price').textContent=pr;c.setAttribute('aria-label',`${p.name}${p.rec?(p.rec==='cd'?' on CD':' on 12-inch vinyl'):''}, ${pr}. Opens ${p.store||'the store'} in a new tab`);}));}
 
 const wide=matchMedia('(min-width:1100px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let isOpen=false,tab='merch',cur=0,mx=0,my=0,sx=0,sy=0,popT=0,foc=null;
-// the pieces sway a little with the same wind that moves the grass; the row turns slightly toward the mouse
-let sways=[],amp=[],cx=[];const where=()=>{cx=cards.map(c=>{const r=c.getBoundingClientRect();return r.left+r.width/2;});};
+let isOpen=false,tab='merch',mx=0,my=0,sx=0,sy=0,popT=0,foc=null,sway=0;
+const TILT=-7;
+// the pieces sway a little with the same wind that moves the grass; the rings turn slightly toward the mouse
 function tick(t){if(reduce.matches)return;
-  cards.forEach((c,i)=>{const w=scene.windAt(cx[i],t);amp[i]+=((c===foc?0:1)-amp[i])*.12;sways[i].style.setProperty('--sw',((-(w-.42)*2.6+Math.sin(t*1.25+i*1.7)*.7)*amp[i]).toFixed(2)+'deg');});
-  if(wide.matches&&!page.classList.contains('focus')){sx+=(mx-sx)*.05;sy+=(my-sy)*.05;sway=sx*14;row.style.setProperty('--rx',(TILT+sy*-4).toFixed(2)+'deg');apply();}
-  else if(!wide.matches&&isOpen&&t-popT>3.8){popT=t;const c=cards[cur];if(c){c.classList.add('on');setTimeout(()=>{if(!c.matches(':hover'))c.classList.remove('on');},1900);}}
+  RINGS.forEach(g=>{if(!g.inView)return;g.cards.forEach((c,i)=>{const w=scene.windAt(g.cx[i],t);g.amp[i]+=((c===foc?0:1)-g.amp[i])*.12;g.sways[i].style.setProperty('--sw',((-(w-.42)*2.6+Math.sin(t*1.25+i*1.7)*.7)*g.amp[i]).toFixed(2)+'deg');});});
+  if(wide.matches&&!page.classList.contains('focus')){sx+=(mx-sx)*.05;sy+=(my-sy)*.05;sway=sx*14;RINGS.forEach(g=>{if(!g.inView)return;g.row.style.setProperty('--rx',(TILT+sy*-4).toFixed(2)+'deg');g.apply();});}
+  else if(!wide.matches&&isOpen&&t-popT>3.8){popT=t;RINGS.forEach(g=>{if(!g.inView)return;const c=g.cards[g.cur];if(c){c.classList.add('on');setTimeout(()=>{if(!c.matches(':hover'))c.classList.remove('on');},1900);}});}
 }
 const scene=albumScene(page,{tick});
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;},{passive:true});
-// ===== the ring: every piece stands on one full circle that turns round and round, a 360° gallery with no end =====
-// pos is how far it has turned, in pieces (0: the first piece in front). Scrolling, dragging (a finger on phones), the arrows and the
-// arrow keys move goal; the ring glides there and settles with a piece in front. The pieces round the back show through faintly.
-const TILT=-7;let STEP=360/N,NS=N,ITEMS=[],pos=0,goal=0,sway=0,lastFront=-1,raf2=0;
-const front=()=>((Math.round(pos)%NS)+NS)%NS;
-const itemPx=()=>(cards[0].offsetWidth||200)*1.15;   // dragging this far moves the ring one piece
-function layout(){
-  const w=cards[0].offsetWidth||200,R=(w*(wide.matches?1.3:1.12)/2)/Math.sin(STEP*Math.PI/360);row.style.setProperty('--r',R.toFixed(1)+'px');
-  row.style.setProperty('--rx',TILT+'deg');row.style.setProperty('--lift',(-R*Math.sin(-TILT*Math.PI/180)*.9).toFixed(1)+'px');   // the tilt lowers the front; lift it back
-  cards.forEach((c,i)=>{c.style.transform='';c.style.zIndex='';c.style.setProperty('--a',(i*STEP).toFixed(3)+'deg');});
-  apply(true);where();
-}
-let aT=0,aPos=0;
-function apply(force){
-  row.style.setProperty('--ry',(-pos*STEP+sway).toFixed(3)+'deg');row.style.setProperty('--sway',sway.toFixed(2)+'deg');
-  const w=cards[0].offsetWidth||200;
-  cards.forEach((c,i)=>{let rel=((i-pos)*STEP)%360;if(rel>180)rel-=360;if(rel<=-180)rel+=360;const ar=Math.abs(rel),d=rel/STEP;
-    c.style.setProperty('--rel',rel.toFixed(2)+'deg');c.style.setProperty('--fx',(-d*w*.1).toFixed(1)+'px');c.style.setProperty('--fyk',Math.abs(d)>=1.5?'0':'-.12');
-    const op=ar<=75?1:Math.max(.22,1-(ar-75)/50*.78);c.style.opacity=op>.999?'':op.toFixed(3);
-    c.classList.toggle('back',ar>92);c.classList.toggle('ghost',ar>80);c._vis=ar<(wide.matches?60:100);});
-  const f=front();if(f!==lastFront||force){lastFront=f;cur=f;kount.textContent=pad(f%ITEMS.length+1);popT=scene.time()-1.6;play();}
-}
-let rT=0;   // the glide is timed, not counted in frames, so it feels the same on a slow phone
-function ringLoop(now){raf2=0;const dt=Math.min(80,Math.max(1,now-(rT||now-16)));rT=now;
-  if(!dragging){const d=goal-pos;if(Math.abs(d)<.0008){pos=goal;rT=0;apply();where();if(!wide.matches)row.dispatchEvent(new Event('scroll'));return;}pos+=reduce.matches?d:d*(1-Math.exp(-dt/95));}
-  apply();raf2=requestAnimationFrame(ringLoop);}
-const kick=()=>{if(!raf2){rT=0;raf2=requestAnimationFrame(ringLoop);}};
-const unhover=()=>{if(!foc&&!row.classList.contains('hov'))return;cards.forEach(c=>c.classList.remove('on'));foc=null;row.classList.remove('hov');page.classList.remove('focus');};
-const stepBy=k=>{unhover();goal=Math.round(goal)+k;kick();if(Math.abs(goal-pos)>3.2)fast(14,-Math.sign(goal-pos));};
+// ===== the rings: one per section (Vinyl & CD on top, Merch under it), each a full circle that turns round and round =====
+// A section's pieces go round its ring several times over, about fifteen places in all, so the loop is wide (about seven pieces
+// in view) and never ends. pos is how far a ring has turned, in pieces (0: its first piece in front). Sideways scrolling, dragging
+// (a finger on phones), its ‹ › arrows and the arrow keys move its goal; the ring glides there and settles with a piece in front.
+// Up/down scrolling moves the page between the sections. The pieces round the back of a ring show through faintly.
+const SECT={vinyl:SHOP.products.map((p,i)=>p.rec?i:-1).filter(i=>i>=0),merch:SHOP.products.map((p,i)=>p.rec?-1:i).filter(i=>i>=0)};
+function Ring(root){
+  const sec=root.dataset.sec,row=root.querySelector('.sx-row');
+  const g={sec,root,row,kount:root.querySelector('.sx-k'),ktot:root.querySelector('.sx-n'),ITEMS:SECT[sec],cards:[],sways:[],amp:[],cx:[],
+    NS:1,STEP:360,pos:0,goal:0,lastFront:-1,cur:0,raf:0,rT:0,inView:true,wIdle:0,wDir:0};
+  g.build=()=>{const copies=Math.max(2,Math.round(15/g.ITEMS.length)),slots=[];for(let k=0;k<copies;k++)slots.push(...g.ITEMS);
+    row.innerHTML=slots.map((i,k)=>card(SHOP.products[i],i,Math.min(k,slots.length-k))).join('');g.cards=[...row.querySelectorAll('.sx-card')];g.NS=g.cards.length;g.STEP=360/g.NS;
+    g.sways=g.cards.map(c=>c.querySelector('.sx-sway'));g.amp=g.cards.map(()=>1);g.cx=g.cards.map(()=>innerWidth/2);
+    g.cards.forEach(c=>bindCard(c,g));g.ktot.textContent=pad(g.ITEMS.length);g.pos=g.goal=0;g.lastFront=-1;};
+  g.front=()=>((Math.round(g.pos)%g.NS)+g.NS)%g.NS;
+  g.itemPx=()=>(g.cards[0].offsetWidth||200)*1.15;   // dragging this far moves the ring one piece
+  g.where=()=>{g.cx=g.cards.map(c=>{const r=c.getBoundingClientRect();return r.left+r.width/2;});};
+  g.layout=()=>{const w=g.cards[0].offsetWidth||200,R=(w*(wide.matches?1.3:1.12)/2)/Math.sin(g.STEP*Math.PI/360);row.style.setProperty('--r',R.toFixed(1)+'px');
+    row.style.setProperty('--rx',TILT+'deg');row.style.setProperty('--lift',(-R*Math.sin(-TILT*Math.PI/180)*.9).toFixed(1)+'px');   // the tilt lowers the front; lift it back
+    g.cards.forEach((c,i)=>{c.style.transform='';c.style.zIndex='';c.style.setProperty('--a',(i*g.STEP).toFixed(3)+'deg');});g.apply(true);g.where();};
+  g.apply=force=>{row.style.setProperty('--ry',(-g.pos*g.STEP+sway).toFixed(3)+'deg');row.style.setProperty('--sway',sway.toFixed(2)+'deg');
+    const w=g.cards[0].offsetWidth||200;
+    g.cards.forEach((c,i)=>{let rel=((i-g.pos)*g.STEP)%360;if(rel>180)rel-=360;if(rel<=-180)rel+=360;const ar=Math.abs(rel),d=rel/g.STEP;
+      c.style.setProperty('--rel',rel.toFixed(2)+'deg');c.style.setProperty('--fx',(-d*w*.1).toFixed(1)+'px');c.style.setProperty('--fyk',Math.abs(d)>=1.5?'0':'-.12');
+      const op=ar<=75?1:Math.max(.22,1-(ar-75)/50*.78);c.style.opacity=op>.999?'':op.toFixed(3);
+      c.classList.toggle('back',ar>92);c.classList.toggle('ghost',ar>80);c._vis=ar<(wide.matches?60:100);});
+    const f=g.front();if(f!==g.lastFront||force){g.lastFront=f;g.cur=f;g.kount.textContent=pad(f%g.ITEMS.length+1);popT=scene.time()-1.6;play();}};
+  // the glide is timed, not counted in frames, so it feels the same on a slow phone
+  g.loop=now=>{g.raf=0;const dt=Math.min(80,Math.max(1,now-(g.rT||now-16)));g.rT=now;
+    if(!(drag&&drag.g===g)){const d=g.goal-g.pos;if(Math.abs(d)<.0008){g.pos=g.goal;g.rT=0;g.apply();g.where();if(!wide.matches)row.dispatchEvent(new Event('scroll'));return;}
+      g.pos+=reduce.matches?d:d*(1-Math.exp(-dt/95));}
+    g.apply();g.raf=requestAnimationFrame(g.loop);};
+  g.kick=()=>{if(!g.raf){g.rT=0;g.raf=requestAnimationFrame(g.loop);}};
+  g.stepBy=k=>{unhover();g.goal=Math.round(g.goal)+k;g.kick();if(Math.abs(g.goal-g.pos)>3.2)fast(g,14,-Math.sign(g.goal-g.pos));};
+  root.querySelector('.sx-prev').addEventListener('click',()=>g.stepBy(-1));
+  root.querySelector('.sx-next').addEventListener('click',()=>g.stepBy(1));
+  g.build();return g;}
+// hover on wide screens: the case holds still, turns to face you and steps forward; the piece pops up out of its video
+function bindCard(c,g){
+  c.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'&&e.pointerType!=='pen')return;c.classList.add('on');g.row.classList.add('hov');
+    if(wide.matches){foc=c;page.classList.add('focus');}if(reduce.matches)play();});
+  c.addEventListener('pointerleave',()=>{c.classList.remove('on');g.row.classList.remove('hov');if(foc===c){foc=null;setTimeout(()=>{if(!foc)page.classList.remove('focus');},90);}if(reduce.matches)play();});
+  c.addEventListener('focus',()=>c.classList.add('on'));c.addEventListener('blur',()=>c.classList.remove('on'));}
+let drag=null,dragged=false;
+const RINGS=[...page.querySelectorAll('.sx-sec')].map(Ring);
+paintCards();
+const unhover=()=>{if(!foc&&!page.querySelector('.sx-row.hov'))return;RINGS.forEach(g=>{g.cards.forEach(c=>c.classList.remove('on'));g.row.classList.remove('hov');});foc=null;page.classList.remove('focus');};
 const ringOn=()=>isOpen&&tab!=='wavs';
+const ringAt=y=>RINGS.find(g=>{const r=g.row.getBoundingClientRect();return y>=r.top-40&&y<=r.bottom+40;});
+const ringInView=()=>{let best=null,bs=0;RINGS.forEach(g=>{const r=g.row.getBoundingClientRect(),s=Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0));if(s>bs){bs=s;best=g;}});return best;};
 page.classList.add('many');
-// turning it very fast (a hard scroll, a big flick, a held arrow key) sends the black birds flying out across the screen,
-// the same birds that burst from a click on the home page, flying the way the pieces are going
+// a section's videos stop while it's scrolled out of view
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{const g=RINGS.find(x=>x.root===e.target);if(g)g.inView=e.isIntersecting;});play();},{threshold:.04});
+  RINGS.forEach(g=>io.observe(g.root));}
+// turning a ring very fast (a hard sideways scroll, a big flick, a held arrow key) sends the black birds flying out across the
+// screen, the same birds that burst from a click on the home page, flying the way the pieces are going
 let birdAt=0,inRate=0,inT=0;
-function fast(ips,dir){const now=performance.now();if(ips<11||now-birdAt<1600||!window.pigeons||!pigeons.fly)return;birdAt=now;
-  const r=row.getBoundingClientRect();pigeons.fly(innerWidth/2,r.top+r.height*.42,dir||1,Math.min(1,(ips-11)/14));}
-// scrolling (mouse wheel or trackpad, up/down or sideways) turns it smoothly; when you stop it settles on the next piece that way.
-// On narrower screens up/down scrolls the page as usual and only sideways scrolling turns the ring.
-let wIdle=0,wDir=0;
-page.addEventListener('wheel',e=>{if(!ringOn())return;const side=Math.abs(e.deltaX)>Math.abs(e.deltaY);if(!wide.matches&&!side)return;
-  e.preventDefault();unhover();const d=side?e.deltaX:e.deltaY,px=e.deltaMode===1?d*32:e.deltaMode===2?d*400:d;if(!px)return;
-  wDir=Math.sign(px);goal+=px/260;kick();clearTimeout(wIdle);
-  const now=performance.now(),dtw=Math.max(8,now-inT);inT=now;inRate=dtw>300?0:inRate*.65+(Math.abs(px)/260)/(dtw/1000)*.35;fast(inRate,-wDir);
-  wIdle=setTimeout(()=>{goal=wDir>0?Math.ceil(goal-.15):Math.floor(goal+.15);kick();},140);},{passive:false});
-// dragging (mouse, or a finger on phones) turns it with your hand and throws it on with a flick; a drag never opens a store
-let dragging=false,dX=0,dPos=0,lastX=0,lastT=0,dv=0,dragged=false,pid=null;
+function fast(g,ips,dir){const now=performance.now();if(ips<11||now-birdAt<1600||!window.pigeons||!pigeons.fly)return;birdAt=now;
+  const r=g.row.getBoundingClientRect();pigeons.fly(innerWidth/2,r.top+r.height*.42,dir||1,Math.min(1,(ips-11)/14));}
+// sideways scrolling (a trackpad swipe, or shift + the mouse wheel) over a ring turns it smoothly; when you stop it settles on
+// the next piece that way. Up/down scrolling is left alone, so it moves the page between the sections.
+page.addEventListener('wheel',e=>{if(!ringOn()||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;const g=ringAt(e.clientY);if(!g)return;
+  e.preventDefault();unhover();const d=e.deltaX,px=e.deltaMode===1?d*32:e.deltaMode===2?d*400:d;if(!px)return;
+  g.wDir=Math.sign(px);g.goal+=px/260;g.kick();clearTimeout(g.wIdle);
+  const now=performance.now(),dtw=Math.max(8,now-inT);inT=now;inRate=dtw>300?0:inRate*.65+(Math.abs(px)/260)/(dtw/1000)*.35;fast(g,inRate,-g.wDir);
+  g.wIdle=setTimeout(()=>{g.goal=g.wDir>0?Math.ceil(g.goal-.15):Math.floor(g.goal+.15);g.kick();},140);},{passive:false});
+// dragging (mouse, or a finger on phones) turns a ring with your hand and throws it on with a flick; a drag never opens a store
 page.addEventListener('pointerdown',e=>{if(!ringOn()||e.button>0||e.target.closest('button,.sx-menu,.sx-seg,.sx-nav,.sx-credit,.sm,#s-home'))return;
-  const r=row.getBoundingClientRect();if(e.clientY<r.top-30||e.clientY>r.bottom+30)return;
-  dragging=true;pid=e.pointerId;dX=lastX=e.clientX;lastT=performance.now();dv=0;dragged=false;goal=pos;dPos=pos;});
-addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==pid)return;const dx=e.clientX-dX,now=performance.now();
-  dv=dv*.5+((e.clientX-lastX)/Math.max(8,now-lastT))*.5;lastX=e.clientX;lastT=now;
+  const g=ringAt(e.clientY);if(!g)return;
+  drag={g,pid:e.pointerId,dX:e.clientX,lastX:e.clientX,lastT:performance.now(),dv:0,dPos:g.pos};dragged=false;g.goal=g.pos;});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;const D=drag,g=D.g,dx=e.clientX-D.dX,now=performance.now();
+  D.dv=D.dv*.5+((e.clientX-D.lastX)/Math.max(8,now-D.lastT))*.5;D.lastX=e.clientX;D.lastT=now;
   if(!dragged&&Math.abs(dx)>7){dragged=true;unhover();}
-  if(dragged){pos=goal=dPos-dx/itemPx();apply();fast(Math.abs(dv)*1000/itemPx(),Math.sign(dv));}});
-const endDrag=e=>{if(!dragging||e.pointerId!==pid)return;dragging=false;
-  if(dragged){const fling=Math.max(-4,Math.min(4,-dv*180/itemPx()));goal=Math.round(pos+fling);kick();setTimeout(()=>{dragged=false;},80);}};
+  if(dragged){g.pos=g.goal=D.dPos-dx/g.itemPx();g.apply();fast(g,Math.abs(D.dv)*1000/g.itemPx(),Math.sign(D.dv));}});
+const endDrag=e=>{if(!drag||e.pointerId!==drag.pid)return;const D=drag,g=D.g;drag=null;
+  if(dragged){const fling=Math.max(-4,Math.min(4,-D.dv*180/g.itemPx()));g.goal=Math.round(g.pos+fling);g.kick();setTimeout(()=>{dragged=false;},80);}};
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 addEventListener('click',e=>{if(dragged&&e.target.closest&&e.target.closest('#shop')){e.preventDefault();e.stopImmediatePropagation();dragged=false;}},true);
 page.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.sx-card'))e.preventDefault();});
-// the arrow keys and the ‹ › buttons
+// the arrow keys turn the ring that's most in view
 addEventListener('keydown',e=>{if(!ringOn()||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||'')))return;
-  if(e.key==='ArrowRight'){e.preventDefault();stepBy(1);}else if(e.key==='ArrowLeft'){e.preventDefault();stepBy(-1);}});
-page.querySelector('#sx-prev').addEventListener('click',()=>stepBy(-1));
-page.querySelector('#sx-next').addEventListener('click',()=>stepBy(1));
-// videos only load and play while the shop is open; on small screens only the piece in front plays
-function play(){cards.forEach((c,i)=>{const v=c.querySelector('video');if(!v)return;
-  const want=isOpen&&tab!=='wavs'&&!document.hidden&&c._vis!==false&&(reduce.matches?c.classList.contains('on'):(wide.matches||i===cur));
-  if(want){if(!v.getAttribute('src'))v.src=v.dataset.src;const pr=v.play();if(pr)pr.catch(()=>{});}else if(!v.paused)v.pause();});}
+  const g=ringInView();if(!g)return;if(e.key==='ArrowRight'){e.preventDefault();g.stepBy(1);}else if(e.key==='ArrowLeft'){e.preventDefault();g.stepBy(-1);}});
+// videos only load and play while the shop is open and their section is in view; on small screens only each ring's front piece plays
+function play(){RINGS.forEach(g=>g.cards.forEach((c,i)=>{const v=c.querySelector('video');if(!v)return;
+  const want=isOpen&&tab!=='wavs'&&!document.hidden&&g.inView&&c._vis!==false&&(reduce.matches?c.classList.contains('on'):(wide.matches||i===g.cur));
+  if(want){if(!v.getAttribute('src'))v.src=v.dataset.src;const pr=v.play();if(pr)pr.catch(()=>{});}else if(!v.paused)v.pause();}));}
 document.addEventListener('visibilitychange',play);
-// hover: the piece pops up out of its video, the card leans toward the pointer
-// hover on wide screens: the case holds still, turns to face you and steps forward
-function bindCard(c){
-  c.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'&&e.pointerType!=='pen')return;c.classList.add('on');row.classList.add('hov');
-    if(wide.matches){foc=c;page.classList.add('focus');}if(reduce.matches)play();});
-  c.addEventListener('pointerleave',()=>{c.classList.remove('on');row.classList.remove('hov');if(foc===c){foc=null;setTimeout(()=>{if(!foc)page.classList.remove('focus');},90);}if(reduce.matches)play();});
-  c.addEventListener('focus',()=>c.classList.add('on'));c.addEventListener('blur',()=>c.classList.remove('on'));}
-// the two rings: the clothes (Merch tab) and the vinyl and CDs (Vinyl & CD tab). A tab's pieces go round its ring several
-// times over, about fifteen places in all, so the loop is wide (about seven pieces in view) and never ends.
-const SECT={merch:SHOP.products.map((p,i)=>p.rec?-1:i).filter(i=>i>=0),vinyl:SHOP.products.map((p,i)=>p.rec?i:-1).filter(i=>i>=0)};
-let ringSet='';
-function buildRing(sec){if(!SECT[sec]||!SECT[sec].length)sec='merch';ringSet=sec;ITEMS=SECT[sec];
-  const copies=Math.max(2,Math.round(15/ITEMS.length)),slots=[];for(let k=0;k<copies;k++)slots.push(...ITEMS);
-  row.innerHTML=slots.map((i,k)=>card(SHOP.products[i],i,Math.min(k,slots.length-k))).join('');cards=[...row.querySelectorAll('.sx-card')];NS=cards.length;STEP=360/NS;
-  sways=cards.map(c=>c.querySelector('.sx-sway'));amp=cards.map(()=>1);cx=cards.map(()=>innerWidth/2);foc=null;page.classList.remove('focus');row.classList.remove('hov');
-  cards.forEach(bindCard);ktot.textContent=pad(ITEMS.length);paintCards();pos=goal=0;lastFront=-1;}
-buildRing('merch');
+const layout=()=>RINGS.forEach(g=>g.layout());
 let rq=0;addEventListener('resize',()=>{if(!isOpen||rq)return;rq=requestAnimationFrame(()=>{rq=0;layout();play();});});
 const onMQ=()=>{if(isOpen){layout();play();}};
 [wide,reduce].forEach(m=>m.addEventListener?m.addEventListener('change',onMQ):m.addListener(onMQ));
@@ -2201,15 +2201,14 @@ function musicLive(products){
   products.forEach(p=>{const r=REL.find(x=>x.id+'-wav'===p.handle);if(!r)return;(p.variants||[]).forEach(v=>{if(v.sku)live[v.sku]=v;});});
   store='ok';render(true);if(now)paintBar();}
 // Merch / WAVs: the switch slides; the address follows it, so thelonerjev.com/wavs opens the catalog straight away
-function setTab(t,quiet){tab=t==='wavs'?'wavs':t==='vinyl'?'vinyl':'merch';page.classList.toggle('wavs',tab==='wavs');page.classList.toggle('vinyl',tab==='vinyl');seg.dataset.on=tab;
-  if(tab!=='wavs'&&ringSet!==tab)buildRing(tab);
+function setTab(t,quiet){tab=t==='wavs'?'wavs':'merch';page.classList.toggle('wavs',tab==='wavs');seg.dataset.on=tab;
   seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
   if(tab!=='wavs'&&!au.paused)au.pause();
   showBar();if(!isOpen)return;
   if(!quiet){page.scrollTop=0;if(window.__docScroll)scrollTo(0,0);}
   if(tab!=='wavs')layout();play();
   const P=/(^|\.)thelonerjev\.com$|\.netlify\.app$/.test(location.hostname);
-  if(window.siteRouter&&siteRouter.now()==='Shop')history.replaceState(history.state,'',(P?'/':'#/')+(tab==='wavs'?'wavs':tab==='vinyl'?'vinyl':'shop'));}
+  if(window.siteRouter&&siteRouter.now()==='Shop')history.replaceState(history.state,'',(P?'/':'#/')+(tab==='wavs'?'wavs':'shop'));}
 seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab);});
 if(fri.on)seg.querySelector('[data-tab="wavs"]').insertAdjacentHTML('beforeend',`<span class="sx-off" aria-label=", ${off}% off today">−${off}%</span>`);
 REL.forEach(r=>tintOf(r,()=>{}));
@@ -2225,9 +2224,9 @@ render(true);
     paintCards();});})();
 window.shopPage={open(){page.scrollTop=0;if(window.__docScroll)scrollTo(0,0);page.classList.remove('play');page.classList.add('on');isOpen=true;
     setTab(window.__shopTab||'merch',true);window.__shopTab='';
-    pos=goal=0;lastFront=-1;layout();scene.start();void page.offsetWidth;page.classList.add('play');play();},
+    RINGS.forEach(g=>{g.pos=g.goal=0;g.lastFront=-1;});layout();scene.start();void page.offsetWidth;page.classList.add('play');play();},
   tab(t){setTab(t);},
-  close(){isOpen=false;foc=null;scene.stop();if(!au.paused)au.pause();page.classList.remove('on','play','focus');cards.forEach(c=>c.classList.remove('on'));row.classList.remove('hov');play();}};
+  close(){isOpen=false;foc=null;scene.stop();if(!au.paused)au.pause();page.classList.remove('on','play','focus');RINGS.forEach(g=>{g.cards.forEach(c=>c.classList.remove('on'));g.row.classList.remove('hov');});play();}};
 })();
 </script>
 <script>
@@ -2647,7 +2646,7 @@ try{if(window.top!==window||N.webdriver||N.globalPrivacyControl===true||N.doNotT
 const r=new Uint8Array(9);crypto.getRandomValues(r);const V=[...r].map(b=>(b%36).toString(36)).join('')+Date.now().toString(36).slice(-3);
 const T0=performance.now(),ms=()=>Math.round(performance.now()-T0),q=[];let n=0,sent0=false,act=0,actAt=D.visibilityState==='visible'?performance.now():0;
 const P=['music','shop','shows','videos','contact'],pg=id=>D.getElementById(id);
-const section=()=>{if(H.classList.contains('welcome-on'))return 'welcome';const id=P.find(id=>{const e=pg(id);return e&&e.classList.contains('on');});if(!id)return 'home';return id==='shop'&&pg('shop').classList.contains('wavs')?'wavs':id==='shop'&&pg('shop').classList.contains('vinyl')?'vinyl':id;};
+const section=()=>{if(H.classList.contains('welcome-on'))return 'welcome';const id=P.find(id=>{const e=pg(id);return e&&e.classList.contains('on');});if(!id)return 'home';return id==='shop'&&pg('shop').classList.contains('wavs')?'wavs':id;};
 const scroller=()=>{const s=section(),e=pg(s);return window.__docScroll||!e?{top:scrollY,h:H.scrollHeight}:{top:e.scrollTop,h:e.scrollHeight};};
 const u=new URLSearchParams(location.search),utm={};['source','medium','campaign','content','term'].forEach(k=>{const v=u.get('utm_'+k);if(v)utm[k]=v.slice(0,80);});
 const meta={p:location.pathname.slice(0,80),r:(()=>{try{const x=new URL(D.referrer);return x.host===location.host?'':x.host+x.pathname.slice(0,60);}catch(e){return '';}})(),
@@ -2687,7 +2686,7 @@ D.addEventListener('click',e=>{if(!e.target||!e.target.closest||e.target.closest
 const seen=new Set();let hov=0;
 D.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('.sx-card');if(!c||e.pointerType!=='mouse')return;clearTimeout(hov);hov=setTimeout(()=>{const nm=label(c);if(!seen.has(nm)){seen.add(nm);add(['i',ms(),nm]);}},700);},true);
 D.addEventListener('pointerout',e=>{if(e.target.closest&&e.target.closest('.sx-card'))clearTimeout(hov);},true);
-let swt=0;D.addEventListener('scroll',e=>{if(!e.target||e.target.id!=='sx-row')return;clearTimeout(swt);swt=setTimeout(()=>{const row=e.target,mid=row.getBoundingClientRect().left+row.clientWidth/2;let best=null,bd=1e9;
+let swt=0;D.addEventListener('scroll',e=>{if(!e.target||!e.target.classList||!e.target.classList.contains('sx-row'))return;clearTimeout(swt);swt=setTimeout(()=>{const row=e.target,mid=row.getBoundingClientRect().left+row.clientWidth/2;let best=null,bd=1e9;
   row.querySelectorAll('.sx-card').forEach(c=>{const b=c.getBoundingClientRect(),d=Math.abs(b.left+b.width/2-mid);if(d<bd){bd=d;best=c;}});if(best){const nm=label(best);if(!seen.has(nm)){seen.add(nm);add(['i',ms(),nm]);}}},650);},true);
 // sign-ups on the welcome screen: only whether it worked and email vs phone, never what was typed
 const F=window.fetch;window.fetch=function(i,o){const p=F.apply(this,arguments);try{const url=typeof i==='string'?i:(i&&i.url)||'';if(/\/api\/subscribe/.test(url)){let m='';try{m=JSON.parse(o&&o.body||'{}').email?'email':'phone';}catch(x){}
